@@ -109,6 +109,34 @@ pip install -r requirements.txt
 3. **Execute Scripts**: Use the right panel to run various utilities
 4. **Monitor**: Check the Task Monitor panel for live script output
 
+### Execute Scripts
+
+The mod manager provides scripts at different folder depths to manage mods efficiently. The folder structure is 3 levels deep:
+
+1. **Depth 1** – All character folders.  
+   - Scripts available at this level:
+     - **Disable All INI**: Disables all mods except those specified in the input bar.  
+       *Example:* To enable mods only for Chiori, Raiden, and Zhongli, type their names in the input bar and run this script. All other mods will be disabled.  
+     - **Enable All**: Enables all mods for all characters.
+
+2. **Depth 2** – Individual character folder (mods of the selected character).  
+   - Scripts available at this level:
+     - **Find Priority (`find_priority.py`)**: Search for a mod by priority number. Typing `0` lists all mods with their current priorities.  
+     - **Delete Mod (`Delete_Mod.py`)**: Deletes a mod by entering its priority number in the input bar.  
+     - **Leak Check (`Leak_Check.py`)**: Checks if the INI files of a mod have unbalanced `if-else` statements (more `if` than `else` or vice versa).  
+     - **Apply ORFIX (`All_Orfix_nodress.py`)**: Fixes ORFIX issues for the selected mod.  
+     - **Key Script (`KEY.PY`)**: Opens the key GUI for editing swapvar keys for the selected mod.
+
+3. **Depth 3** – Specific mod selected within a character folder.  
+   - The scripts available are the same as Depth 2 and apply directly to the selected mod.
+
+**Usage Steps:**
+1. Navigate to the desired depth in the folder browser.
+2. Select the mod or character folder.
+3. Choose the appropriate script from the right panel.
+4. Enter any required input (e.g., character names, priority number) in the input bar.
+5. Execute the script and monitor the **Task Monitor** panel for logs and errors.
+
 ### Creating Backups
 1. Navigate to the folder you want to backup
 2. Click **Create Backup** in the right panel
@@ -216,3 +244,4 @@ This tool is for educational purposes and personal use only. Modding games may v
 - **Discussions**: [GitHub Discussions](https://github.com/CODER-T101/genshin-mod-manager/discussions)
 
 ---
+
