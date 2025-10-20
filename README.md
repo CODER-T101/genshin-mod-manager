@@ -52,10 +52,6 @@ A feature-rich, GUI-based mod manager for Genshin Impact using 3DMigoto. Simplif
 - Auto-cleanup of completed tasks
 - Input support for interactive scripts
 
-## 🖼️ Screenshots
-
-*Add your screenshots here showing the main interface, theme options, and drag-drop functionality*
-
 ## 📋 Requirements
 
 - **Python 3.10** (Required for script compatibility)
@@ -244,4 +240,5 @@ This tool is for educational purposes and personal use only. Modding games may v
 - **Discussions**: [GitHub Discussions](https://github.com/CODER-T101/genshin-mod-manager/discussions)
 
 ---
+
 
