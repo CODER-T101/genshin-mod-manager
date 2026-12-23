@@ -223,7 +223,7 @@ def merge_ini(master_ini_path, new_ini_path, all_things, namespace, namespace2):
 
 ### Test Scenarios
 1. **First-time setup**
-   - Set game directory
+   - Set the skin mods folder
    - Create character folders
    - Install first mod
 

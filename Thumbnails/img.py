@@ -3,7 +3,7 @@ import shutil
 import sys
 
 # Source folder where images are located
-source_folder = r"genshin_characters"
+source_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "genshin_characters")   # works from any working folder
 
 # Destination folder: same directory as this script
 dest_root = mods_folder = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
@@ -31,8 +31,11 @@ for filename in os.listdir(source_folder):
             if pf in existing_folders:
                 dest_folder = os.path.join(dest_root, existing_folders[pf])
                 dest_path = os.path.join(dest_folder, filename)
-                shutil.copy2(source_path, dest_path)
-                print(f"Copied {filename} to {dest_folder}")
+                if os.path.exists(dest_path):            # keep a picture the user put there themselves
+                    print(f"Kept existing {filename} in {dest_folder}")
+                else:
+                    shutil.copy2(source_path, dest_path)
+                    print(f"Copied {filename} to {dest_folder}")
                 copied = True
                 break
 

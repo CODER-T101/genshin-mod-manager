@@ -52,16 +52,19 @@ A feature-rich, GUI-based mod manager for Genshin Impact using 3DMigoto. Simplif
 - Auto-cleanup of completed tasks
 - Input support for interactive scripts
 
+## 🖼️ Screenshots
+
+*Add your screenshots here showing the main interface, theme options, and drag-drop functionality*
+
 ## 📋 Requirements
 
-- **Python 3.10** (Required for script compatibility)
+- **Python 3.10+** only when running from source (the exe has it built in)
 - **Windows OS** (Primary support)
 - **3DMigoto** installed with Genshin Impact mods folder structure
 
 ### Python Dependencies
 ```
 PyQt6>=6.4.0
-opencv-python>=4.8.0
 Pillow>=10.0.0
 rarfile>=4.1
 py7zr>=0.20.0
@@ -69,6 +72,13 @@ psutil>=5.9.0
 ```
 
 ## 🚀 Installation
+
+### Easiest: the exe (no Python needed)
+1. Download `GamerModManager-exe.zip` and extract it to a normal folder (e.g. `D:\GamerModManager`, not `Program Files`, so it can save its settings).
+2. Run `GamerModManager.exe` inside the extracted `GamerModManager` folder. Keep the files next to it (`scripts`, `themes`, `_internal` …); the exe needs them.
+3. Windows may show "Windows protected your PC" because the exe isn't code-signed: click **More info → Run anyway**.
+
+To build the exe yourself: `pip install pyinstaller PyQt6 psutil rarfile py7zr Pillow`, then `python build_exe.py`.
 
 ### Method 1: Clone Repository
 ```bash
@@ -86,7 +96,7 @@ pip install -r requirements.txt
 
 ### First Time Setup
 1. Launch `Manager_GUI.py` or use `Manager.bat`
-2. Click **Settings** (⚙️) to set your game directory
+2. Click **Skin Mods Folder** (top-right) to choose your skin mods folder (your 3DMigoto folder, its `Mods` folder or `Mods\skin mods`; the character folders go in `Mods\skin mods`)
    - Example: `D:\Games\3dmigoto - Genshin Impact\Mods\skin mods`
 3. Run **Setup Folders** to create character folders if needed
 
@@ -105,34 +115,6 @@ pip install -r requirements.txt
 3. **Execute Scripts**: Use the right panel to run various utilities
 4. **Monitor**: Check the Task Monitor panel for live script output
 
-### Execute Scripts
-
-The mod manager provides scripts at different folder depths to manage mods efficiently. The folder structure is 3 levels deep:
-
-1. **Depth 1** – All character folders.  
-   - Scripts available at this level:
-     - **Disable All INI**: Disables all mods except those specified in the input bar.  
-       *Example:* To enable mods only for Chiori, Raiden, and Zhongli, type their names in the input bar and run this script. All other mods will be disabled.  
-     - **Enable All**: Enables all mods for all characters.
-
-2. **Depth 2** – Individual character folder (mods of the selected character).  
-   - Scripts available at this level:
-     - **Find Priority (`find_priority.py`)**: Search for a mod by priority number. Typing `0` lists all mods with their current priorities.  
-     - **Delete Mod (`Delete_Mod.py`)**: Deletes a mod by entering its priority number in the input bar.  
-     - **Leak Check (`Leak_Check.py`)**: Checks if the INI files of a mod have unbalanced `if-else` statements (more `if` than `else` or vice versa).  
-     - **Apply ORFIX (`All_Orfix_nodress.py`)**: Fixes ORFIX issues for the selected mod.  
-     - **Key Script (`KEY.PY`)**: Opens the key GUI for editing swapvar keys for the selected mod.
-
-3. **Depth 3** – Specific mod selected within a character folder.  
-   - The scripts available are the same as Depth 2 and apply directly to the selected mod.
-
-**Usage Steps:**
-1. Navigate to the desired depth in the folder browser.
-2. Select the mod or character folder.
-3. Choose the appropriate script from the right panel.
-4. Enter any required input (e.g., character names, priority number) in the input bar.
-5. Execute the script and monitor the **Task Monitor** panel for logs and errors.
-
 ### Creating Backups
 1. Navigate to the folder you want to backup
 2. Click **Create Backup** in the right panel
@@ -150,7 +132,7 @@ genshin-mod-manager/
 ├── Manager_GUI.py              # Main GUI application
 ├── Manager.bat                 # Windows launcher
 ├── setup_mod_folders.py        # Character folder setup utility
-├── config.json                 # Game directory configuration
+├── config.json                 # Skin mods folder setting
 ├── theme_config.json           # Theme settings
 ├── requirements.txt            # Python dependencies
 │
@@ -197,13 +179,17 @@ genshin-mod-manager/
 - Install Python 3.10 from [python.org](https://www.python.org/downloads/)
 - Ensure it's added to PATH during installation
 
-### WinRAR Error
-- Install WinRAR from [rarlab.com](https://www.rarlab.com/)
-- Or modify `auto_mod_installer.py` to use alternative extraction tools
+### RAR files won't extract
+- Install WinRAR ([rarlab.com](https://www.rarlab.com/)) or 7-Zip ([7-zip.org](https://www.7-zip.org/)); they are found automatically.
+- ZIP and 7z files need no extra program.
+
+### Drag & drop does nothing
+- Don't run the manager as Administrator: Windows blocks drags from a normal Explorer window into an elevated app.
+- Drop onto any part of the window; ZIP / RAR / 7z files and mod folders are accepted.
 
 ### Permission Denied
 - Run as Administrator
-- Check folder permissions for game directory
+- Check folder permissions for the skin mods folder
 
 ### Mods Not Detected
 - Ensure INI files contain valid VB hashes
@@ -240,5 +226,3 @@ This tool is for educational purposes and personal use only. Modding games may v
 - **Discussions**: [GitHub Discussions](https://github.com/CODER-T101/genshin-mod-manager/discussions)
 
 ---
-
-

@@ -29,6 +29,22 @@ CHARACTER_NAMES = [
 ]
 
 
+def _installer_characters():
+    """The installer's own folder list (scripts/auto_mod_installer.py, DEST_CHARACTER_FOLDERS), so every
+    character the installer can route mods to gets a folder. Falls back to CHARACTER_NAMES above."""
+    import ast, re
+    try:
+        src = (SCRIPT_DIR / "scripts" / "auto_mod_installer.py").read_text(encoding="utf-8")
+        m = re.search(r"DEST_CHARACTER_FOLDERS = (\[.*?\])", src, re.DOTALL)
+        names = ast.literal_eval(m.group(1)) if m else []
+        names = [n for n in names if isinstance(n, str) and n.strip()]
+        if names:
+            return sorted(set(names) | set(CHARACTER_NAMES))
+    except Exception:
+        pass
+    return CHARACTER_NAMES
+
+
 class SetupDialog(QDialog):
     def __init__(self):
         super().__init__()
@@ -42,7 +58,7 @@ class SetupDialog(QDialog):
         
         # Info label
         info = QLabel("Select your 3dmigoto Mods folder\n"
-                     "This will create character folders and set it as your game directory")
+                     "This will create character folders and set it as your skin mods folder")
         info.setWordWrap(True)
         info.setStyleSheet("font-size: 11pt; padding: 10px;")
         layout.addWidget(info)
@@ -71,7 +87,7 @@ class SetupDialog(QDialog):
         layout.addWidget(self.log_text)
         
         # Create button
-        self.create_btn = QPushButton("✨ Create Folders & Set Game Directory")
+        self.create_btn = QPushButton("✨ Create Folders & Set Skin Mods Folder")
         self.create_btn.clicked.connect(self.create_folders)
         self.create_btn.setEnabled(False)
         self.create_btn.setStyleSheet("font-size: 11pt; padding: 10px;")
@@ -94,12 +110,19 @@ class SetupDialog(QDialog):
         QApplication.processEvents()
     
     def save_game_directory(self):
-        """Save the selected mods path as game directory in config"""
+        """Save the selected folder as the skin mods folder in config"""
         try:
-            config = {"game_dir": str(self.mods_path)}
-            with open(CONFIG_FILE, "w") as f:
+            config = {}
+            try:                                   # keep other settings (e.g. show_tutorial)
+                with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                    config = json.load(f)
+                if not isinstance(config, dict): config = {}
+            except (OSError, ValueError):
+                pass
+            config["game_dir"] = str(self.mods_path)
+            with open(CONFIG_FILE, "w", encoding="utf-8") as f:
                 json.dump(config, f, indent=4)
-            self.log(f"✅ Game directory saved to config: {self.mods_path}")
+            self.log(f"✅ Skin mods folder saved to config: {self.mods_path}")
             return True
         except Exception as e:
             self.log(f"❌ Failed to save config: {e}")
@@ -151,10 +174,11 @@ class SetupDialog(QDialog):
                         existing_folders.add(char_name)
             
             # Filter out characters that already have folders (enabled or disabled)
-            missing_characters = [char for char in CHARACTER_NAMES if char.lower() not in existing_folders]
+            all_characters = _installer_characters()
+            missing_characters = [char for char in all_characters if char.lower() not in existing_folders]
             
             if not missing_characters:
-                self.log(f"✅ All {len(CHARACTER_NAMES)} character folders already exist!")
+                self.log(f"✅ All {len(all_characters)} character folders already exist!")
                 self.progress_bar.setMaximum(1)
                 self.progress_bar.setValue(1)
             else:
@@ -171,13 +195,13 @@ class SetupDialog(QDialog):
                 
                 self.log(f"✅ Created {len(missing_characters)} missing folders!")
             
-            # Save target folder as game directory
-            self.log(f"\n💾 Setting game directory to: {target_folder}")
+            # Save target folder as the skin mods folder
+            self.log(f"\n💾 Setting skin mods folder to: {target_folder}")
             # Temporarily change mods_path to target_folder for saving
             original_path = self.mods_path
             self.mods_path = target_folder
             if self.save_game_directory():
-                self.log(f"✅ Game directory configured!")
+                self.log(f"✅ Skin mods folder set!")
             self.mods_path = original_path  # Restore original path
             
             # Run img.py if it exists
@@ -206,13 +230,13 @@ class SetupDialog(QDialog):
             self.log("🎉 SETUP COMPLETE!")
             self.log("="*50)
             self.log(f"📁 Character folders ready in: {target_folder}")
-            self.log(f"🎮 Game directory set to: {target_folder}")
+            self.log(f"🎮 Skin mods folder set to: {target_folder}")
             self.log("\nYou can now close this window and use the Mod Manager!")
             
             QMessageBox.information(self, "Setup Complete!", 
                 f"✅ Character folders created\n"
-                f"✅ Game directory configured\n\n"
-                f"Game Directory: {target_folder}\n\n"
+                f"✅ Skin mods folder set\n\n"
+                f"Skin mods folder: {target_folder}\n\n"
                 f"Restart the Mod Manager to see the changes!")
             
         except Exception as e:
