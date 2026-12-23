@@ -1,10 +1,15 @@
 import os
+import re
 import sys
+
+def _set_number(line, value):
+    """Replace only the number after the first '==' and keep the rest of the line (e.g. '&& $x', comments)."""
+    return re.sub(r'(==\s*)-?\d+', lambda m: f"{m.group(1)}{value}", line, count=1)
 
 def change(ini_file_path, swapvar_value):
     updated_content = []
     try:
-        with open(ini_file_path, 'r', encoding='utf-8') as f:
+        with open(ini_file_path, 'r', encoding='utf-8', errors='surrogateescape') as f:
             lines = f.readlines()
 
             i = 0
@@ -13,20 +18,20 @@ def change(ini_file_path, swapvar_value):
                 if line.lower().startswith('match_priority ='):
                     updated_content.append(f"match_priority = {swapvar_value}\n")
                     i += 1
+                    if i >= len(lines):
+                        break
                     line = lines[i]
-                    if line.lower().startswith('if $\\'):
-                        before, after = line.split('==', 1)
-                        updated_content.append(f"{before}== {swapvar_value}\n")
+                    if line.lower().startswith('if $\\') and '==' in line:
+                        updated_content.append(_set_number(line, swapvar_value))
                         i += 1
-                elif line.startswith(f'if $\\') and '\\swapvar ==' in line.split():
-                    before, after = line.split('==', 1)
-                    updated_content.append(f"{before}== {swapvar_value}\n")
+                elif line.startswith('if $\\') and '\\swapvar' in line and '==' in line:
+                    updated_content.append(_set_number(line, swapvar_value))
                     i += 1
                 else:
                     updated_content.append(line)
                     i += 1
 
-        with open(ini_file_path, 'w', encoding='utf-8') as f:
+        with open(ini_file_path, 'w', encoding='utf-8', errors='surrogateescape') as f:
             f.writelines(updated_content)
 
     except Exception as e:
@@ -58,6 +63,10 @@ if __name__ == "__main__":
         folder_path = os.path.dirname(os.path.abspath(__file__))
         print(f"Using script directory: {folder_path}")
     
-    swapvar_value = int(input("Enter the priority Number : "))
+    raw = input("Enter the priority Number : ").strip()
+    if not raw.isdigit():
+        print("Please enter a number. Nothing was changed.")
+        sys.exit(1)
+    swapvar_value = int(raw)
     process(folder_path, swapvar_value)
     print(f"\nPriority Number is changed to {swapvar_value} successfully\n")

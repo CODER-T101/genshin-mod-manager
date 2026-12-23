@@ -4,8 +4,6 @@ import glob
 import shutil
 import sys
 import io
-import tkinter as tk
-from tkinter import messagebox
 
 os.system("chcp 65001 >nul")
 
@@ -52,7 +50,7 @@ def get_master_ini_file():
             raise FileNotFoundError("No .ini file found in the script's folder.")
             
         for i,file in enumerate(ini_files):
-            with open(file, encoding='utf-8') as f:
+            with open(file, encoding='utf-8', errors='surrogateescape') as f:
                 merge_content = f.readlines()
             
             for line in merge_content:
@@ -68,7 +66,7 @@ def get_swapvar_and_namespace_from_master_ini(master_ini_path,n):
     try:
         swapvar_value = 0
         namespace = ""       
-        with open(master_ini_path, 'r', encoding='utf-8') as f:
+        with open(master_ini_path, 'r', encoding='utf-8', errors='surrogateescape') as f:
             in_keyswap_section = False
             for line in f:
                 line = line.strip()
@@ -126,7 +124,7 @@ def process_namespace_ini_files(path_key_value,namespace,namespace2):
     updated_content = []
     for key,value in path_key_value.items():
         key = os.path.normpath(key)
-        with open(key) as f:
+        with open(key, encoding="utf-8", errors="surrogateescape") as f:
             lines = f.readlines()
     
         for line in lines:
@@ -148,7 +146,7 @@ def process_namespace_ini_files(path_key_value,namespace,namespace2):
                 
             updated_content.append(line)           
         
-        with open(key, 'w') as f:  # Open in write mode to overwrite the file
+        with open(key, 'w', encoding="utf-8", errors="surrogateescape") as f:  # overwrite, byte-for-byte safe
             f.writelines(updated_content)
 
         updated_content = []  # Clear the list for the next file
@@ -180,14 +178,15 @@ def merge_master_inis(master_ini_path, new_ini_path):
     to_add_path = os.path.normpath(os.path.dirname(to_add_path))
 
 
-    with open(new_ini_path, 'r', encoding='utf-8') as f:
+    with open(new_ini_path, 'r', encoding='utf-8', errors='surrogateescape') as f:
         new_ini_content = f.readlines()
 
     swapvar_value, namespace = get_swapvar_and_namespace_from_master_ini(master_ini_path,0)
 
+    mod_paths = []                      # stays empty if the file has no "; Merged Mod:" line
     for i,line in enumerate(new_ini_content):
         if line.strip().lower().replace(" ", "").startswith(';mergedmod'):
-            paths = line[len("; Merged Mod:"):].strip()  # Remove the prefix
+            paths = line.split(":", 1)[1].strip() if ":" in line else ""   # works with or without spaces
             mod_paths = [path.strip() for path in paths.split(",") if path.strip()]
             mod_paths = [os.path.join(".", to_add_path, path.lstrip(".\\")) for path in mod_paths]
 
@@ -207,7 +206,7 @@ def process_ini_file(new_ini_path, swapvar_value, master_ini_path, base_dir, nam
         if os.path.abspath(new_ini_path) == os.path.abspath(master_ini_path):
             return
 
-        with open(new_ini_path, 'r', encoding='utf-8') as f:
+        with open(new_ini_path, 'r', encoding='utf-8', errors='surrogateescape') as f:
             new_ini_content = f.readlines()
 
         updated_content = []
@@ -301,10 +300,10 @@ def process_ini_file(new_ini_path, swapvar_value, master_ini_path, base_dir, nam
             else:
                 updated_content.append('endif\n\n')
 
-        with open(new_ini_path, 'w', encoding='utf-8') as f:
+        with open(new_ini_path, 'w', encoding='utf-8', errors='surrogateescape') as f:
             f.writelines(updated_content)
 
-        with open(master_ini_path, 'r', encoding='utf-8') as f:
+        with open(master_ini_path, 'r', encoding='utf-8', errors='surrogateescape') as f:
             master_ini_content = f.readlines()
 
         in_keyswap_section = False
@@ -338,7 +337,7 @@ def process_ini_file(new_ini_path, swapvar_value, master_ini_path, base_dir, nam
         if not in_merged_mod_section:
             master_ini_content.append(f"; Merged Mod: {new_relative_path}\n")
 
-        with open(master_ini_path, 'w', encoding='utf-8') as f:
+        with open(master_ini_path, 'w', encoding='utf-8', errors='surrogateescape') as f:
             f.writelines(master_ini_content)
     
     except Exception as e:
@@ -352,7 +351,7 @@ def process_folder(folder_path, options):
         
         swapvar_value, namespace = get_swapvar_and_namespace_from_master_ini(master_ini_path,0)
         
-        with open(master_ini_path, 'r', encoding='utf-8') as f:
+        with open(master_ini_path, 'r', encoding='utf-8', errors='surrogateescape') as f:
             master_ini_content = f.readlines()
 
         # Extract all already added relative paths from the "Merged Mod" section

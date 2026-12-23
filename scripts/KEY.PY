@@ -19,9 +19,11 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont
 
 class INIKeyEditor(QMainWindow):
-    def __init__(self, folder_path=None):
+    def __init__(self, folder_path=None, highlight=None):
         super().__init__()
         self.folder_path = folder_path or os.path.dirname(os.path.abspath(__file__))
+        # mod folders that were just installed (passed by the manager with --highlight): shown first, marked NEW
+        self.highlight = {h.strip().lower() for h in (highlight or []) if h.strip()}
         self.setWindowTitle("🔑 INI Key Editor")
         self.setGeometry(100, 100, 1400, 800)
         
@@ -48,7 +50,7 @@ class INIKeyEditor(QMainWindow):
     
     def auto_fill_file(self, file_path):
         """Auto fill all keys in a given file with NUMPAD1, NUMPAD2, ..."""
-        signs = ["k", "0", "9", "8", "7", "6", "/", ".", ","]
+        signs = ["0", "9", "8", "7", "6", "k", "/", ".", ","]
         numpad_limit = 9
         counter = 1
         
@@ -136,9 +138,11 @@ class INIKeyEditor(QMainWindow):
         """Load all INI files from the folder"""
         root_folder = self.folder_path
         
-        for folder, _, files in os.walk(root_folder):
+        for folder, dirs, files in os.walk(root_folder):
             if "disabled" in os.path.basename(folder).lower():
+                dirs[:] = []                 # also skip everything inside a disabled folder
                 continue
+            dirs[:] = [d for d in dirs if "disabled" not in d.lower()]
             
             for file in files:
                 if not file.lower().endswith(".ini") or file.lower() == "desktop.ini":
@@ -148,7 +152,8 @@ class INIKeyEditor(QMainWindow):
                 
                 path = os.path.join(folder, file)
                 try:
-                    with open(path, 'r', encoding='utf-8') as f:
+                    # surrogateescape: INIs that are not UTF-8 (e.g. Chinese mods) load and save byte-for-byte
+                    with open(path, 'r', encoding='utf-8', errors='surrogateescape', newline='') as f:
                         section = None
                         lines = f.readlines()
                         for i, line in enumerate(lines):
@@ -167,6 +172,17 @@ class INIKeyEditor(QMainWindow):
                 except Exception as e:
                     print(f"Failed to read {path}: {e}")
     
+    def is_new_mod_file(self, file_path):
+        """True if this INI lives in one of the just-installed mod folders (top folder inside the character)."""
+        if not self.highlight:
+            return False
+        try:
+            rel = os.path.relpath(file_path, self.folder_path)
+        except ValueError:
+            return False
+        parts = Path(rel).parts
+        return len(parts) > 1 and parts[0].lower() in self.highlight
+
     def populate_ui(self):
         """Populate the UI with INI file entries grouped by file"""
         while self.scroll_layout.count():
@@ -196,16 +212,24 @@ class INIKeyEditor(QMainWindow):
         # Update stats
         total_files = len(files_dict)
         total_keys = len(self.data)
-        self.stats_label.setText(f"📊 {total_files} files | {total_keys} keys")
-        
-        # Create card for each file
-        for file_path, items in files_dict.items():
+        new_files = [fp for fp in files_dict if self.is_new_mod_file(fp)]
+        stats = f"📊 {total_files} files | {total_keys} keys"
+        if new_files:
+            stats += f"   |   ✨ {len(new_files)} file(s) from newly installed mods (shown first)"
+        self.stats_label.setText(stats)
+
+        # Newly installed mods first, everything else keeps its order
+        ordered = sorted(files_dict.items(), key=lambda kv: not self.is_new_mod_file(kv[0]))
+        for file_path, items in ordered:
             card = self.create_file_card(file_path, items)
             self.scroll_layout.addWidget(card)
     
     def create_file_card(self, file_path, items):
         """Create a styled card for a file with all its keys"""
         card = QGroupBox()
+        is_new = self.is_new_mod_file(file_path)
+        if is_new:
+            card.setObjectName("newCard")          # styled in apply_theme(): accent border
         card_layout = QVBoxLayout(card)
         card_layout.setSpacing(8)
         card_layout.setContentsMargins(15, 20, 15, 15)
@@ -216,6 +240,13 @@ class INIKeyEditor(QMainWindow):
         file_name = os.path.basename(file_path)
         folder_name = os.path.basename(os.path.dirname(file_path))
         
+        if is_new:
+            badge = QLabel("✨ NEW")
+            badge.setObjectName("newBadge")
+            badge.setFont(QFont("Arial", 9, QFont.Weight.Bold))
+            badge.setToolTip("This mod was just installed")
+            header_layout.addWidget(badge)
+
         file_label = QLabel(f"📄 {file_name}")
         file_label.setFont(QFont("Consolas", 11, QFont.Weight.Bold))
         header_layout.addWidget(file_label)
@@ -276,53 +307,49 @@ class INIKeyEditor(QMainWindow):
     def on_entry_changed(self, item, text):
         """Update data when entry text changes"""
         item["value"] = text
+
+    @staticmethod
+    def _key_line(old, value):
+        """Rewrite a 'key = ...' line keeping its indentation and line ending."""
+        indent = old[:len(old) - len(old.lstrip())]
+        ending = "\r\n" if old.endswith("\r\n") else ("\n" if old.endswith("\n") else "")
+        return f"{indent}key = {value}{ending}"
+
+    def _write_file(self, file_path):
+        """Apply this file's entries to its lines; write it only if something changed. Returns True if written."""
+        lines = None
+        changed = False
+        for item, entry in self.entries:
+            if item["file"] != file_path:
+                continue
+            lines = item["lines"]
+            new_line = self._key_line(lines[item["line_index"]], entry.text().strip())
+            if new_line != lines[item["line_index"]]:
+                lines[item["line_index"]] = new_line
+                changed = True
+        if lines is None or not changed:
+            return False
+        with open(file_path, 'w', encoding='utf-8', errors='surrogateescape', newline='') as f:
+            f.writelines(lines)
+        return True
     
     def save_all(self):
         """Save all INI files"""
         try:
-            saved_count = 0
-            for item, entry in self.entries:
-                new_val = entry.text().strip()
-                item["lines"][item["line_index"]] = f"key = {new_val}\n"
-            
-            unique_files = set(item["file"] for item, _ in self.entries)
-            for file_path in unique_files:
-                lines_to_write = None
-                for item, _ in self.entries:
-                    if item["file"] == file_path:
-                        lines_to_write = item["lines"]
-                        break
-                
-                if lines_to_write:
-                    with open(file_path, 'w', encoding='utf-8') as f:
-                        f.writelines(lines_to_write)
-                    saved_count += 1
-            
-            QMessageBox.information(self, "Success", 
-                                  f"✅ Successfully saved {saved_count} files!")
+            unique_files = list(dict.fromkeys(item["file"] for item, _ in self.entries))
+            saved_count = sum(1 for file_path in unique_files if self._write_file(file_path))
+            QMessageBox.information(self, "Success",
+                                  f"✅ Saved {saved_count} changed file(s)!" if saved_count
+                                  else "No changes to save.")
         except Exception as e:
             QMessageBox.critical(self, "Error", f"❌ Failed to save:\n{e}")
     
     def save_file(self, file_path):
         """Save a specific INI file"""
         try:
-            for item, entry in self.entries:
-                if item["file"] == file_path:
-                    new_val = entry.text().strip()
-                    item["lines"][item["line_index"]] = f"key = {new_val}\n"
-            
-            lines_to_write = None
-            for item, _ in self.entries:
-                if item["file"] == file_path:
-                    lines_to_write = item["lines"]
-                    break
-            
-            if lines_to_write:
-                with open(file_path, 'w', encoding='utf-8') as f:
-                    f.writelines(lines_to_write)
-            
-            QMessageBox.information(self, "Success", 
-                                  f"✅ {os.path.basename(file_path)} saved!")
+            written = self._write_file(file_path)
+            QMessageBox.information(self, "Success",
+                                  f"✅ {os.path.basename(file_path)} saved!" if written else "No changes to save.")
         except Exception as e:
             QMessageBox.critical(self, "Error", f"❌ Failed to save:\n{e}")
     
@@ -405,6 +432,15 @@ class INIKeyEditor(QMainWindow):
                 margin-top: 10px;
                 padding-top: 10px;
             }}
+            QGroupBox#newCard {{
+                border: 3px solid {theme['accent']};
+            }}
+            QLabel#newBadge {{
+                background-color: {theme['accent']};
+                color: {theme['bg']};
+                border-radius: 4px;
+                padding: 2px 8px;
+            }}
             QScrollArea {{
                 border: none;
                 background-color: {theme['bg']};
@@ -471,10 +507,18 @@ if __name__ == "__main__":
     # Register cleanup
     atexit.register(remove_lock)
     
-    # Now launch normally
-    folder = sys.argv[1] if len(sys.argv) > 1 else None
-    
+    # Now launch normally:  KEY.PY <folder> [--highlight <mod folder name>]...
+    folder, highlight, args = None, [], sys.argv[1:]
+    i = 0
+    while i < len(args):
+        if args[i] == "--highlight" and i + 1 < len(args):
+            highlight.append(args[i + 1]); i += 2
+        else:
+            if folder is None:
+                folder = args[i]
+            i += 1
+
     app = QApplication(sys.argv)
-    editor = INIKeyEditor(folder)
+    editor = INIKeyEditor(folder, highlight)
     editor.show()
     sys.exit(app.exec())
