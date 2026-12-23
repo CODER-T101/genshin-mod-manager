@@ -90,12 +90,12 @@ pip install -r requirements.txt
 ### Method 2: Download Release
 1. Download the latest release from [Releases](https://github.com/CODER-T101/genshin-mod-manager/releases)
 2. Extract to your desired location
-3. Run `Manager.bat` or `python Manager_GUI.py`
+3. Run `Manager.bat` or `python Manager_GUI.pyw`
 
 ## 📖 Usage
 
 ### First Time Setup
-1. Launch `Manager_GUI.py` or use `Manager.bat`
+1. Launch `Manager_GUI.pyw` or use `Manager.bat`
 2. Click **Skin Mods Folder** (top-right) to choose your skin mods folder (your 3DMigoto folder, its `Mods` folder or `Mods\skin mods`; the character folders go in `Mods\skin mods`)
    - Example: `D:\Games\3dmigoto - Genshin Impact\Mods\skin mods`
 3. Run **Setup Folders** to create character folders if needed
@@ -129,7 +129,7 @@ pip install -r requirements.txt
 
 ```
 genshin-mod-manager/
-├── Manager_GUI.py              # Main GUI application
+├── Manager_GUI.pyw             # Main GUI application
 ├── Manager.bat                 # Windows launcher
 ├── setup_mod_folders.py        # Character folder setup utility
 ├── config.json                 # Skin mods folder setting
@@ -156,7 +156,6 @@ genshin-mod-manager/
 │   ├── img.py
 │   └── genshin_characters/     # Character PNG files
 │
-├── profiles/                   # User profiles
 ├── backups/                    # Mod backups
 └── mods/                       # Temporary mod storage
 ```
@@ -209,6 +208,8 @@ Contributions are welcome! Please follow these steps:
 ## 📝 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+One exception: `scripts/All_Orfix_nodress.py` is licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html), because its built-in part list comes from [GI-Model-Importer-Assets](https://github.com/SilentNightSound/GI-Model-Importer-Assets) (GPL-3.0).
 
 ## ⚠️ Disclaimer
 
