@@ -131,32 +131,43 @@ pip install -r requirements.txt
 genshin-mod-manager/
 ├── Manager_GUI.pyw             # Main GUI application
 ├── Manager.bat                 # Windows launcher
+├── debug_manager.bat           # Launcher that keeps a console open for errors
 ├── setup_mod_folders.py        # Character folder setup utility
-├── config.json                 # Skin mods folder setting
-├── theme_config.json           # Theme settings
+├── character_info.py           # Element and rarity data for the character grid
+├── build_exe.py                # Builds the standalone .exe
+├── make_release.py             # Builds a clean release zip
 ├── requirements.txt            # Python dependencies
 │
-├── scripts/                    # Utility scripts
+├── scripts/                    # Tools the manager runs
 │   ├── auto_mod_installer.py   # Automated installation engine
 │   ├── Add_SkinV1.2.py         # INI merging utility
 │   ├── Delete_Mod.py           # Mod removal tool
+│   ├── randomizer.py           # Skin randomizer (randomize / restore / preview)
+│   ├── All_Orfix_nodress.py    # ORFix / NNFix applier with AUTO mode (GPL-3.0)
+│   ├── Leak_Check.py           # Finds mods that leak into other slots
+│   ├── KEY.PY                  # Swapvar key editor
 │   ├── change_priority_for_all_V2.py
 │   ├── find_priority.py
 │   ├── enable_all.py
 │   ├── Disableini.py
-│   ├── Leak_Check.py
-│   ├── KEY.PY                  # Swapvar key editor
-│   └── All_Orfix_nodress.py    # ORFIX application
+│   ├── hash_lookup.py          # Finds a character's VB position hash
+│   ├── smart_ini_texture_fixer.py
+│   ├── number_generate.py
+│   ├── add_character_dialog.py
+│   ├── remove_character_dialog.py
+│   └── vertex_fix/             # Fits mods over the vertex limit (uses meshoptimizer, MIT)
+│
+├── Standalone Scripts/         # Scripts that also run on their own
 │
 ├── themes/                     # Theme management
 │   └── shared_theme_manager.py
 │
 ├── Thumbnails/                 # Character images
-│   ├── characters.py
+│   ├── characters..py
 │   ├── img.py
 │   └── genshin_characters/     # Character PNG files
 │
-├── backups/                    # Mod backups
+├── backups/                    # Mod backups (created on first use)
 └── mods/                       # Temporary mod storage
 ```
 
