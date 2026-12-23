@@ -39,10 +39,10 @@ pip install black flake8 pytest
 ### Formatting
 ```bash
 # Format code with black
-black Manager_GUI.py
+black Manager_GUI.pyw
 
 # Check with flake8
-flake8 Manager_GUI.py --max-line-length=120
+flake8 Manager_GUI.pyw --max-line-length=120
 ```
 
 ### Naming Conventions
@@ -75,7 +75,7 @@ git checkout -b bugfix/issue-number-description
 ### 3. Test Your Changes
 ```bash
 # Run the application
-python Manager_GUI.py
+python Manager_GUI.pyw
 
 # Test specific functionality
 # - Drag & drop mod installation

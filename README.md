@@ -90,12 +90,12 @@ pip install -r requirements.txt
 ### Method 2: Download Release
 1. Download the latest release from [Releases](https://github.com/CODER-T101/genshin-mod-manager/releases)
 2. Extract to your desired location
-3. Run `Manager.bat` or `python Manager_GUI.py`
+3. Run `Manager.bat` or `python Manager_GUI.pyw`
 
 ## 📖 Usage
 
 ### First Time Setup
-1. Launch `Manager_GUI.py` or use `Manager.bat`
+1. Launch `Manager_GUI.pyw` or use `Manager.bat`
 2. Click **Skin Mods Folder** (top-right) to choose your skin mods folder (your 3DMigoto folder, its `Mods` folder or `Mods\skin mods`; the character folders go in `Mods\skin mods`)
    - Example: `D:\Games\3dmigoto - Genshin Impact\Mods\skin mods`
 3. Run **Setup Folders** to create character folders if needed
@@ -129,35 +129,45 @@ pip install -r requirements.txt
 
 ```
 genshin-mod-manager/
-├── Manager_GUI.py              # Main GUI application
+├── Manager_GUI.pyw             # Main GUI application
 ├── Manager.bat                 # Windows launcher
+├── debug_manager.bat           # Launcher that keeps a console open for errors
 ├── setup_mod_folders.py        # Character folder setup utility
-├── config.json                 # Skin mods folder setting
-├── theme_config.json           # Theme settings
+├── character_info.py           # Element and rarity data for the character grid
+├── build_exe.py                # Builds the standalone .exe
+├── make_release.py             # Builds a clean release zip
 ├── requirements.txt            # Python dependencies
 │
-├── scripts/                    # Utility scripts
+├── scripts/                    # Tools the manager runs
 │   ├── auto_mod_installer.py   # Automated installation engine
 │   ├── Add_SkinV1.2.py         # INI merging utility
 │   ├── Delete_Mod.py           # Mod removal tool
+│   ├── randomizer.py           # Skin randomizer (randomize / restore / preview)
+│   ├── All_Orfix_nodress.py    # ORFix / NNFix applier with AUTO mode (GPL-3.0)
+│   ├── Leak_Check.py           # Finds mods that leak into other slots
+│   ├── KEY.PY                  # Swapvar key editor
 │   ├── change_priority_for_all_V2.py
 │   ├── find_priority.py
 │   ├── enable_all.py
 │   ├── Disableini.py
-│   ├── Leak_Check.py
-│   ├── KEY.PY                  # Swapvar key editor
-│   └── All_Orfix_nodress.py    # ORFIX application
+│   ├── hash_lookup.py          # Finds a character's VB position hash
+│   ├── smart_ini_texture_fixer.py
+│   ├── number_generate.py
+│   ├── add_character_dialog.py
+│   ├── remove_character_dialog.py
+│   └── vertex_fix/             # Fits mods over the vertex limit (uses meshoptimizer, MIT)
+│
+├── Standalone Scripts/         # Scripts that also run on their own
 │
 ├── themes/                     # Theme management
 │   └── shared_theme_manager.py
 │
 ├── Thumbnails/                 # Character images
-│   ├── characters.py
+│   ├── characters..py
 │   ├── img.py
 │   └── genshin_characters/     # Character PNG files
 │
-├── profiles/                   # User profiles
-├── backups/                    # Mod backups
+├── backups/                    # Mod backups (created on first use)
 └── mods/                       # Temporary mod storage
 ```
 
@@ -209,6 +219,8 @@ Contributions are welcome! Please follow these steps:
 ## 📝 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+One exception: `scripts/All_Orfix_nodress.py` is licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html), because its built-in part list comes from [GI-Model-Importer-Assets](https://github.com/SilentNightSound/GI-Model-Importer-Assets) (GPL-3.0).
 
 ## ⚠️ Disclaimer
 
