@@ -1144,15 +1144,25 @@ SERIF_FONT = "Palatino Linotype"
 _DISPLAY_STYLE = {"style": "select"}           # set by apply_theme; relic uses the serif
 
 
+_FONT_FAMILIES = None
+_FONT_CACHE = {}
+
+
 def _display_font(pt, family=None):
+    global _FONT_FAMILIES
     if family is None:
         family = SERIF_FONT if _DISPLAY_STYLE["style"] == "relic" else DISPLAY_FONT
-    f = QFont(family)
-    if family not in QFontDatabase.families():
-        f = QFont("Segoe UI")
-        f.setWeight(QFont.Weight.Bold)
-    f.setPointSizeF(pt)
-    return f
+    key = (family, pt)
+    if key not in _FONT_CACHE:
+        if _FONT_FAMILIES is None:
+            _FONT_FAMILIES = set(QFontDatabase.families())
+        f = QFont(family)
+        if family not in _FONT_FAMILIES:
+            f = QFont("Segoe UI")
+            f.setWeight(QFont.Weight.Bold)
+        f.setPointSizeF(pt)
+        _FONT_CACHE[key] = f
+    return QFont(_FONT_CACHE[key])
 
 
 def _chamfer_path(rect, c):
@@ -1499,10 +1509,78 @@ def _card_thumbnail(folder, w, h, cover):
     return None
 
 
+def _off_name(name):
+    return re.sub(r'^disabled[_\- ]?', '', name, flags=re.IGNORECASE)
+
+
+_EQUIPPED_CACHE = {}
+
+
+def _equipped_slots(game_dir):
+    """Slot each character had on screen when the game last saved d3dx_user.ini: {'$\\furina\\master\\swapvar': 7}."""
+    if not game_dir:
+        return {}
+    here = Path(game_dir)
+    for folder in [here, *here.parents][:4]:
+        f = folder / "d3dx_user.ini"
+        try:
+            stamp = f.stat().st_mtime
+        except OSError:
+            continue
+        cached = _EQUIPPED_CACHE.get(str(f))
+        if cached and cached[0] == stamp:
+            return cached[1]
+        found = {}
+        try:
+            for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+                key, sep, val = line.partition("=")
+                if sep and key.strip().lower().endswith("\\swapvar"):
+                    try:
+                        found[key.strip().lower()] = int(float(val.strip()))
+                    except ValueError:
+                        pass
+        except OSError:
+            return {}
+        _EQUIPPED_CACHE[str(f)] = (stamp, found)
+        return found
+    return {}
+
+
+def _is_backup_dir(path):
+    path = Path(path)
+    if not path.name.upper().startswith("DISABLED"):
+        return False
+    base = _off_name(path.name)
+    return (path.parent / base).is_dir() or (path.name[8:9] == "_" and (path.parent / ("DISABLED" + base)).is_dir())
+
+
+def _count_off_mods(folder):
+    n = 0
+    try:
+        with os.scandir(folder) as it:
+            entries = [e for e in it if e.is_dir()]
+    except OSError:
+        return 0
+    names = {e.name.lower() for e in entries}
+    for e in entries:
+        if e.name.upper().startswith("DISABLED") and _off_name(e.name).lower() not in names:
+            n += 1
+    return n
+
+
+from PyQt6.QtCore import QObject
+
+
+class _UpdateBridge(QObject):
+    done = pyqtSignal(object)
+    progress = pyqtSignal(object)
+
+
 class FolderCard(QFrame):
     """Character-select style card, fully painted: art fills the card, name over a dark fade at the bottom."""
     clicked = pyqtSignal(str)
     context_requested = pyqtSignal(object, object)       # (card, global QPoint)
+    toggle_requested = pyqtSignal(object)
     element = None                                       # characters: "Pyro" ... / None when unknown
     rarity = None                                        # 4 / 5 / None
     CARD_W, CARD_H = 172, 214
@@ -1519,13 +1597,104 @@ class FolderCard(QFrame):
         self._thumbnail_loaded = False
         self._hover = 0.0
         self._anim = None
-        upper = folder_name.upper()
-        self.disabled_mod = upper.startswith("DISABLED")
+        self._set_names(folder_name)
+        self.off_count = 0
+        self.slots = ()
+        self.equipped = False
+        self.is_backup = bool(is_mod and self.disabled_mod and _is_backup_dir(folder_path))
+        self._fallback = None
+        self.setup_ui()
+
+    def _set_names(self, folder_name):
+        self.folder_name = folder_name
+        self.disabled_mod = folder_name.upper().startswith("DISABLED")
         shown = folder_name[8:].lstrip("_- ") if self.disabled_mod else folder_name
         self.display_name = (shown or folder_name)
         self._name_text = None
-        self._fallback = None
-        self.setup_ui()
+
+    def set_folder(self, folder_path):
+        self.folder_path = str(folder_path)
+        self._set_names(Path(folder_path).name)
+        self.is_backup = bool(self.is_mod and self.disabled_mod and _is_backup_dir(folder_path))
+        self.setToolTip(self.folder_name + ("  (disabled)" if self.disabled_mod else ""))
+        self.update()
+
+    def _toggle_rect(self):
+        from PyQt6.QtCore import QRectF
+        return QRectF(8, 8, 58 if self.disabled_mod else 26, 24)
+
+    def _over_toggle(self, pos):
+        return self.is_mod and not self.is_backup and self._toggle_rect().adjusted(-3, -3, 3, 3).contains(pos)
+
+    def mouseMoveEvent(self, event):
+        hot = self._over_toggle(event.position())
+        if hot != getattr(self, '_toggle_hot', False):
+            self._toggle_hot = hot
+            self.setToolTip(("Turn this mod on" if self.disabled_mod else "Turn this mod off") if hot
+                            else self.folder_name + ("  (disabled)" if self.disabled_mod else ""))
+            self.update()
+        super().mouseMoveEvent(event)
+
+    def set_slots(self, slots, equipped):
+        self.slots = tuple(sorted(slots))
+        self.equipped = bool(equipped)
+        if self.equipped:
+            self.setToolTip(f"{self.folder_name}\nIn use: on screen when the game last saved")
+        self.update()
+
+    def _paint_slot_tag(self, p, c):
+        from PyQt6.QtCore import QRectF
+        from PyQt6.QtGui import QFontMetricsF
+        t = self.theme
+        accent, bg = t.get('accent', '#f3c35f'), t.get('bg', '#060a14')
+        s = self.slots
+        num = "" if not s else (f"#{s[0]}" if len(s) == 1 else f"#{s[0]}\u2013{s[-1]}")
+        label = f"IN USE  {num}".strip() if self.equipped else num
+        f = _display_font(9.5)
+        tw = QFontMetricsF(f).horizontalAdvance(label) + 16
+        tag = QRectF(self.CARD_W - c - 8 - tw, 8, tw, 20)
+        plate = _chamfer_path(tag, 5)
+        if self.equipped:
+            p.fillPath(plate, QColor(accent))
+            p.setPen(QColor(bg))
+        else:
+            p.fillPath(plate, _qc('#000000', 0.62))
+            p.setPen(_qc(t.get('fg', '#eef2fb'), 0.45 if self.disabled_mod else 0.85))
+        p.setFont(f)
+        p.drawText(tag, Qt.AlignmentFlag.AlignCenter, label)
+
+    def _paint_toggle(self, p, hov):
+        from PyQt6.QtCore import QRectF
+        from PyQt6.QtGui import QPen
+        t = self.theme
+        accent, fg, muted = t.get('accent', '#f3c35f'), t.get('fg', '#eef2fb'), t.get('muted', '#8b979f')
+        off, hot = self.disabled_mod, getattr(self, '_toggle_hot', False)
+        alpha = 1.0 if off or hot else hov
+        if alpha <= 0.01:
+            return
+        r = self._toggle_rect()
+        p.save()
+        p.setOpacity(alpha)
+        plate = _chamfer_path(r, 6)
+        p.fillPath(plate, _qc('#000000', 0.72))
+        edge = accent if hot else (muted if off else _mix(muted, accent, 0.5))
+        p.setPen(QPen(_qc(edge, 0.9 if hot else 0.55), 1))
+        p.drawPath(plate)
+        fam = _icon_family()
+        glyph_rect = QRectF(r.left(), r.top(), 26, r.height())
+        color = QColor(accent if (hot and not off) else (muted if off and not hot else fg))
+        p.setPen(color)
+        if fam:
+            f = QFont(fam)
+            f.setPixelSize(13)
+            p.setFont(f)
+            p.drawText(glyph_rect, Qt.AlignmentFlag.AlignCenter, chr(0xE7E8))
+        if off:
+            p.setFont(_display_font(9))
+            p.setPen(QColor(fg if hot else muted))
+            p.drawText(QRectF(r.left() + 22, r.top(), r.width() - 26, r.height()),
+                       Qt.AlignmentFlag.AlignCenter, "OFF")
+        p.restore()
 
     def _load_thumbnail(self):
         if self.is_mod:
@@ -1550,6 +1719,7 @@ class FolderCard(QFrame):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip(self.folder_name + ("  (disabled)" if self.disabled_mod else ""))
         self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
+        self.setMouseTracking(True)
         if not self.lazy_load:
             self.thumbnail_pixmap = self._load_thumbnail()
 
@@ -1589,6 +1759,9 @@ class FolderCard(QFrame):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
+            if self._over_toggle(event.position()):
+                self.toggle_requested.emit(self)
+                return
             self.clicked.emit(self.folder_path)
 
     def contextMenuEvent(self, event):
@@ -1703,7 +1876,7 @@ class FolderCard(QFrame):
                 p.drawText(QRectF(0, 0, w, h - 40), Qt.AlignmentFlag.AlignCenter, letter)
 
         if self.disabled_mod:
-            p.fillRect(QRectF(0, 0, w, h), _qc('#000000', 0.45))
+            p.fillRect(QRectF(0, 0, w, h), _qc(bg, 0.62 if self.is_mod else 0.45))
 
         scrim = QLinearGradient(0, h * 0.48, 0, h)                        # dark fade under the name
         scrim.setColorAt(0, _qc(bg, 0))
@@ -1734,25 +1907,38 @@ class FolderCard(QFrame):
             p.fillRect(QRectF(19, text_top - 6, 40 + 50 * max(hov, float(sel)), 1), rule)
             _draw_diamond(p, QPointF(14, text_top - 5.5), 3.2, QColor(accent))
         else:
-            p.fillRect(QRectF(11, text_top - 7, bar_w, 3), QColor(accent))
+            p.fillRect(QRectF(11, text_top - 7, bar_w, 3),
+                       _qc(accent, 0.35) if self.disabled_mod and self.is_mod else QColor(accent))
         p.setFont(font)
-        p.setPen(QColor(_mix(accent, '#ffffff', 0.45)) if sel else QColor(fg))
+        p.setPen(QColor(_mix(accent, '#ffffff', 0.45)) if sel else
+                 QColor(t.get('muted', '#8b979f')) if self.disabled_mod and self.is_mod else QColor(fg))
         p.drawText(QRectF(11, text_top, w - 20, lh * lines + 2), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop,
                    self._name_text)
 
         if not self.is_mod and (self.element or self.rarity):             # element + rarity badge
             self._paint_badge(p)
+        if not self.is_mod and self.off_count:
+            f = _display_font(9)
+            from PyQt6.QtGui import QFontMetricsF
+            label = f"{self.off_count} OFF"
+            tw = QFontMetricsF(f).horizontalAdvance(label) + 16
+            tag = QRectF(w - c - 8 - tw, 8, tw, 20)
+            plate = _chamfer_path(tag, 5)
+            p.fillPath(plate, _qc('#000000', 0.72))
+            p.setPen(_qc(t.get('muted', '#8b979f'), 0.6))
+            p.drawPath(plate)
+            p.setFont(f)
+            p.setPen(QColor(t.get('fg', '#eef2fb')))
+            p.drawText(tag, Qt.AlignmentFlag.AlignCenter, label)
 
-        if self.disabled_mod:                                              # "OFF" tag
-            tag = QRectF(10, 10, 34, 18)
-            p.fillRect(tag, _qc('#000000', 0.7))
-            p.setPen(QColor('#ff6b6b'))
-            p.setFont(_display_font(9))
-            p.drawText(tag, Qt.AlignmentFlag.AlignCenter, "OFF")
+        if self.is_mod and (self.slots or self.equipped):
+            self._paint_slot_tag(p, c)
+        if self.is_mod and not self.is_backup:
+            self._paint_toggle(p, hov)
         p.restore()
 
         # frame: inner glow + border; selection adds corner brackets
-        strength = 1.0 if sel else hov
+        strength = 1.0 if sel else max(hov, 0.55 if self.equipped else 0.0)
         if strength > 0:
             for width, alpha in ((7, 0.10), (4, 0.18)):
                 p.setPen(QPen(_qc(accent, alpha * strength), width))
@@ -2240,7 +2426,7 @@ class TutorialDialog(QDialog):
                 "content": (
                     "<center>"
                     "<b>First, tell us where your mods are!</b><br><br>"
-                    "1. Click the <b>Skin Mods Folder</b> button (top-right)<br>"
+                    "1. Open <b>Scripts › Tools › Set up folders</b><br>"
                     "2. Select your 3DMigoto folder (or its Mods folder)<br>"
                     "3. That's it!<br><br>"
                     "<i>Tip: This is in 3d-Migoto Folder<br>"
@@ -2506,11 +2692,10 @@ class ModManagerWindow(QMainWindow):
                             "Python 3.10 or higher could not be detected.\n"
                             "Please install Python 3.10+ to run scripts.\n\n"
                             "Download from: https://www.python.org/downloads/")
-        else:
-            self.log_terminal(f"Python detected: {PYTHON310_PATH}")
         
         
         self.is_installing = False
+        QTimer.singleShot(4000, self._auto_update_check)
         self.gc_timer = QTimer()
         self.gc_timer.timeout.connect(self._periodic_gc)
         self.gc_timer.start(120000)
@@ -2535,6 +2720,340 @@ class ModManagerWindow(QMainWindow):
         # Ensure it's visible and focused
         self.setWindowState((self.windowState() & ~Qt.WindowState.WindowMinimized) | Qt.WindowState.WindowActive)
         QApplication.setActiveWindow(self)
+
+    _UPDATE_EVERY = 6 * 3600
+
+    def _read_config(self):
+        try:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                config = json.load(f)
+            return config if isinstance(config, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def _mark_update_button(self, names):
+        btn = getattr(self, 'update_btn', None)
+        if btn is None:
+            return
+        btn.setText(f"Update available ({len(names)})" if names else "Check for updates")
+        btn.setToolTip(("New version out: " + ", ".join(names) + "\nClick to see what to download.") if names else
+                       "Compare your loader DLL and GIMI core with the latest official releases\n"
+                       "and show what to download and where to paste it.")
+
+    def _auto_update_check(self):
+        import time
+        saved = self._read_config().get("update_check") or {}
+        if isinstance(saved, dict) and time.time() - float(saved.get("time", 0) or 0) < self._UPDATE_EVERY:
+            self._mark_update_button(list(saved.get("updates") or []))
+            return
+        self.check_loader_updates(quiet=True)
+
+    def check_loader_updates(self, quiet=False):
+        if getattr(self, '_update_checking', False):
+            return
+        self._update_checking = True
+        self._update_quiet = quiet
+        if not quiet and getattr(self, 'update_btn', None):
+            self.update_btn.setEnabled(False)
+            self.update_btn.setText("Checking\u2026")
+        bridge = self._update_bridge = _UpdateBridge()
+        bridge.done.connect(self._on_update_result)
+        game_dir = self.game_dir
+
+        def work():
+            try:
+                from scripts import loader_updates
+                result = loader_updates.check(game_dir)
+            except Exception as e:
+                result = e
+            bridge.done.emit(result)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _on_update_result(self, results):
+        import time
+        self._update_checking = False
+        quiet = getattr(self, '_update_quiet', False)
+        if getattr(self, 'update_btn', None):
+            self.update_btn.setEnabled(True)
+        if isinstance(results, Exception):
+            self._mark_update_button([])
+            if not quiet:
+                QMessageBox.warning(self, "Check for updates", f"The update check failed:\n{results}")
+            return
+        updates = [r for r in results if r["status"] in ("update", "launcher")]
+        self._mark_update_button([r["name"] for r in updates])
+        if not any(r["status"] == "error" for r in results):
+            config = self._read_config()
+            config["update_check"] = {"time": int(time.time()), "updates": [r["name"] for r in updates]}
+            try:
+                with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+                    json.dump(config, f, indent=4)
+            except OSError:
+                pass
+        if updates:
+            self._set_status("  ·  ".join(f"{r['name']} {r['latest']} is out" for r in updates)
+                             + "  ·  Scripts › Tools › Update available")
+        if not quiet:
+            self._show_update_dialog(results)
+
+    def _show_update_dialog(self, results):
+        from html import escape
+        from PyQt6.QtGui import QDesktopServices
+        from PyQt6.QtCore import QUrl
+        t = self.theme_manager.get_theme_data(self.current_theme)
+        accent, muted = t.get('accent', '#f3c35f'), t.get('muted', '#8b979f')
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Loader & GIMI updates")
+        dlg.setMinimumWidth(600)
+        lay = QVBoxLayout(dlg)
+        lay.setContentsMargins(22, 20, 22, 18)
+        lay.setSpacing(12)
+        states = {"current": ("\u2713 Up to date", "#5fd38d"), "update": ("\u25b2 Update available", accent),
+                  "unknown": ("? Couldn't read the installed version", muted),
+                  "launcher": ("\u25b2 New version: XXMI Launcher installs it", accent)}
+        if any(r.get("launcher") for r in results):
+            note = QLabel(f"<span style='color:{muted}'>This setup is run by <b>XXMI Launcher</b>, "
+                          f"which keeps the loader and GIMI up to date on its own.</span>")
+            note.setTextFormat(Qt.TextFormat.RichText)
+            note.setWordWrap(True)
+            lay.addWidget(note)
+
+        def opener(url):
+            return lambda: QDesktopServices.openUrl(QUrl(url))
+
+        for i, r in enumerate(results):
+            if i:
+                line = QFrame()
+                line.setFrameShape(QFrame.Shape.HLine)
+                line.setStyleSheet(f"color: {muted};")
+                lay.addWidget(line)
+            label, col = states.get(r["status"], (f"\u2715 {r['error']}", "#e06c6c"))
+            date = f" (released {r['published']})" if r.get("published") else ""
+            head = QLabel(f"<span style='font-size:12pt; font-weight:600'>{escape(r['name'])}</span>"
+                          f"&nbsp;&nbsp;<span style='color:{col}; font-weight:600'>{escape(label)}</span><br>"
+                          f"<span style='color:{muted}'>Installed {escape(r['installed'])}  \u00b7  "
+                          f"Latest {escape(r['latest'] or '?')}{escape(date)}  \u00b7  </span>"
+                          f"<a href='{escape(r['page'])}' style='color:{accent}'>Release page</a>")
+            head.setTextFormat(Qt.TextFormat.RichText)
+            head.setOpenExternalLinks(True)
+            head.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+            lay.addWidget(head)
+            if r["status"] == "current" and r.get("download"):
+                where = escape(r["root"]) if r.get("root") else "your 3DMigoto folder"
+                what = ("<span style='color:{m}'>XXMI Launcher installs this for you. File it uses: </span>"
+                        "<a href='{d}' style='color:{a}'>{n}</a>" if r.get("launcher") else
+                        "<span style='color:{m}'>To reinstall, download </span><a href='{d}' style='color:{a}'>{n}</a>"
+                        "<span style='color:{m}'>, copy {c} out of it and paste into {w}. Don't copy {s}.</span>")
+                tip = QLabel(what.format(m=muted, a=accent, d=escape(r["download"]), n=escape(r["asset"]),
+                                         c=escape(r["copy"]), w=where, s=escape(r["skip"])))
+                tip.setTextFormat(Qt.TextFormat.RichText)
+                tip.setWordWrap(True)
+                tip.setOpenExternalLinks(True)
+                tip.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+                lay.addWidget(tip)
+            if r["status"] in ("update", "unknown", "launcher") and r.get("latest"):
+                lead = ("" if r.get("launcher") or r["status"] != "update" else
+                        f"<span style='color:{muted}'>Click <b>Update now</b> and the manager does all of this for you, "
+                        f"or do it by hand:</span>")
+                steps = QLabel(lead + "<ol style='margin:0'>" + "".join(f"<li>{escape(s)}</li>" for s in r["steps"]) + "</ol>")
+                steps.setTextFormat(Qt.TextFormat.RichText)
+                steps.setWordWrap(True)
+                steps.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+                lay.addWidget(steps)
+                row = QHBoxLayout()
+                if not r.get("launcher"):
+                    if r["status"] == "update" and r.get("download") and r.get("root"):
+                        go = QPushButton("Update now")
+                        go.setDefault(True)
+                        go.setStyleSheet(f"QPushButton {{ background: {accent}; color: {t.get('bg', '#060a14')}; "
+                                         f"border: 1px solid {accent}; padding: 6px 16px; font-weight: 600; }}")
+                        go.clicked.connect(lambda _=False, res=r: (dlg.accept(), self._run_loader_update(res)))
+                        row.addWidget(go)
+                    dl = QPushButton("Download manually" if r.get("asset") else "Open release page")
+                    dl.setToolTip(r.get("asset") or "")
+                    dl.clicked.connect(opener(r.get("download") or r["page"]))
+                    row.addWidget(dl)
+                notes = QPushButton("What's new")
+                notes.clicked.connect(opener(r["page"]))
+                row.addWidget(notes)
+                row.addStretch(1)
+                lay.addLayout(row)
+
+        links = ", ".join(f"<a href='https://github.com/{escape(r['repo'])}/releases' style='color:{accent}'>"
+                          f"{escape(r['repo'])}</a>" for r in results)
+        root_dir = next((r["root"] for r in results if r.get("root")), None)
+        from scripts import loader_updates
+        kept = loader_updates.list_backups(root_dir)
+        if kept:
+            lay.addSpacing(4)
+            bhead = QLabel(f"<span style='color:{muted}'>Backups from earlier updates</span>")
+            bhead.setTextFormat(Qt.TextFormat.RichText)
+            lay.addWidget(bhead)
+            for name, size in kept:
+                brow = QHBoxLayout()
+                blabel = QLabel(f"{escape(loader_updates.backup_label(name))}"
+                                f"<span style='color:{muted}'>  \u00b7  {size / 1e6:.1f} MB</span>")
+                blabel.setTextFormat(Qt.TextFormat.RichText)
+                brow.addWidget(blabel, 1)
+                rb = QPushButton("Roll back")
+                rb.setToolTip(f"Put {loader_updates.backup_label(name)} back in place")
+                bd = QPushButton("Delete")
+                bd.setObjectName("danger")
+                bd.setToolTip("Delete this backup")
+
+                def do_rollback(_=False, n=name, widgets=(blabel, rb, bd)):
+                    if self._rollback_update(root_dir, n, dlg):
+                        widgets[0].setText(f"<span style='color:{muted}'>Rolled back to "
+                                           f"{escape(loader_updates.backup_label(n))}</span>")
+                        widgets[1].hide()
+                        widgets[2].hide()
+
+                def do_delete(_=False, n=name, widgets=(blabel, rb, bd)):
+                    if QMessageBox.question(dlg, "Delete backup",
+                                            f"Delete the {loader_updates.backup_label(n)} backup?\n"
+                                            f"You won't be able to roll back to it.") != QMessageBox.StandardButton.Yes:
+                        return
+                    try:
+                        loader_updates.delete_backups(root_dir, n)
+                    except (OSError, loader_updates.UpdateError) as e:
+                        QMessageBox.warning(dlg, "Delete backup", f"Couldn't delete the backup:\n{e}")
+                        return
+                    widgets[0].setText(f"<span style='color:{muted}'>{escape(loader_updates.backup_label(n))} "
+                                       f"backup deleted</span>")
+                    widgets[1].hide()
+                    widgets[2].hide()
+                    self._set_status("Update backup deleted")
+
+                rb.clicked.connect(do_rollback)
+                bd.clicked.connect(do_delete)
+                brow.addWidget(rb)
+                brow.addWidget(bd)
+                lay.addLayout(brow)
+
+        foot = QLabel(f"<span style='color:{muted}'>Versions are read from the official GitHub releases: </span>"
+                      f"{links}<span style='color:{muted}'>. Mods and your settings are not touched.</span>")
+        foot.setWordWrap(True)
+        foot.setTextFormat(Qt.TextFormat.RichText)
+        foot.setOpenExternalLinks(True)
+        foot.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        lay.addSpacing(4)
+        lay.addWidget(foot)
+        row = QHBoxLayout()
+        root = next((r["root"] for r in results if r.get("root")), None)
+        if root:
+            open_btn = QPushButton("Open 3DMigoto folder")
+            open_btn.clicked.connect(lambda: os.startfile(root))
+            row.addWidget(open_btn)
+        row.addStretch(1)
+        close = QPushButton("Close")
+        close.clicked.connect(dlg.accept)
+        row.addWidget(close)
+        lay.addLayout(row)
+        dlg.exec()
+
+    def _run_loader_update(self, r):
+        from scripts import loader_updates
+        if getattr(self, '_update_installing', False):
+            return
+        running = loader_updates.game_running()
+        if running:
+            QMessageBox.warning(self, "Update", f"Close the game first ({', '.join(running)} is running), then click Update again.")
+            return
+        msg = (f"Update {r['name']} {r['installed']} \u2192 {r['latest']}?\n\n"
+               f"The manager will:\n"
+               f"\u2022 download {r['asset']} from the official GitHub release\n"
+               f"\u2022 check it against GitHub's checksum\n"
+               f"\u2022 back up the files it replaces (into _update_backups)\n"
+               f"\u2022 put the new {r['copy']} into\n   {r['root']}\n\n"
+               f"Your mods, d3dx.ini and saved skin choices are not touched.\n"
+               f"If anything fails, your old files are put back.")
+        if QMessageBox.question(self, "Update", msg) != QMessageBox.StandardButton.Yes:
+            return
+        self._update_installing = True
+        if getattr(self, 'update_btn', None):
+            self.update_btn.setEnabled(False)
+            self.update_btn.setText("Updating\u2026")
+        bridge = self._install_bridge = _UpdateBridge()
+        bridge.progress.connect(self._on_install_progress)
+        bridge.done.connect(self._on_install_done)
+        self._install_asset = r["asset"]
+        last = {"pct": -1}
+
+        def progress(done, total):
+            pct = int(done * 100 / total) if total else -1
+            if pct != last["pct"]:
+                last["pct"] = pct
+                bridge.progress.emit(pct)
+
+        def work():
+            try:
+                result = loader_updates.install(r, progress)
+            except Exception as e:
+                result = e
+            bridge.done.emit(result)
+
+        self._set_status(f"Downloading {r['asset']}\u2026")
+        threading.Thread(target=work, daemon=True).start()
+
+    def _rollback_update(self, root, name, parent=None):
+        from scripts import loader_updates
+        parent = parent or self
+        label = loader_updates.backup_label(name)
+        if QMessageBox.question(parent, "Roll back",
+                                f"Go back to {label}?\n\nThe files from that backup are put back and files the "
+                                f"update added are removed. Your mods and d3dx.ini are not touched.") \
+                != QMessageBox.StandardButton.Yes:
+            return False
+        try:
+            res = loader_updates.rollback(root, name)
+        except (OSError, loader_updates.UpdateError) as e:
+            QMessageBox.warning(parent, "Roll back", str(e))
+            return False
+        self._set_status(f"Rolled back to {res['label']}")
+        QMessageBox.information(parent, "Roll back",
+                                f"Back on {res['label']} ({res['files']} files restored"
+                                + (f", {res['removed']} new files removed" if res['removed'] else "") + ").\n\n"
+                                f"Start the game to use it.")
+        self.check_loader_updates(quiet=True)
+        return True
+
+    def _on_install_progress(self, pct):
+        name = getattr(self, '_install_asset', 'update')
+        self._set_status(f"Downloading {name}  {pct}%" if pct >= 0 else f"Downloading {name}\u2026")
+
+    def _on_install_done(self, result):
+        self._update_installing = False
+        if getattr(self, 'update_btn', None):
+            self.update_btn.setEnabled(True)
+        if isinstance(result, Exception):
+            self._set_status("Update failed")
+            self._mark_update_button([])
+            QMessageBox.warning(self, "Update failed", str(result))
+            self.check_loader_updates(quiet=True)
+            return
+        self._set_status(f"{result['name']} updated to {result['version']}")
+        box = QMessageBox(self)
+        box.setWindowTitle("Update done")
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setText(f"{result['name']} is now {result['version']} ({result['files']} files replaced).\n\n"
+                    f"Your old files are backed up in:\n{result['backup']}\n\n"
+                    f"Start the game to use it. If everything works, you can delete the backup.")
+        keep = box.addButton("Keep backup", QMessageBox.ButtonRole.AcceptRole)
+        undo = box.addButton("Undo update", QMessageBox.ButtonRole.ResetRole)
+        drop = box.addButton("Delete backup", QMessageBox.ButtonRole.DestructiveRole)
+        box.setDefaultButton(keep)
+        box.exec()
+        if box.clickedButton() is undo:
+            self._rollback_update(result["root"], Path(result["backup"]).name)
+        elif box.clickedButton() is drop:
+            from scripts import loader_updates
+            try:
+                loader_updates.delete_backups(result["root"], Path(result["backup"]).name)
+                self._set_status("Update backup deleted")
+            except (OSError, loader_updates.UpdateError) as e:
+                QMessageBox.warning(self, "Delete backup", f"Couldn't delete the backup:\n{e}")
+        self.check_loader_updates(quiet=True)
 
     def show_script_guide(self):
         dialog = QDialog(self)
@@ -2755,153 +3274,91 @@ class ModManagerWindow(QMainWindow):
                             f"Setup script not found at:\n{setup_script}")
             return
         
+        if getattr(self, '_setup_proc', None) and self._setup_proc.poll() is None:
+            return
         try:
-            if sys.platform == 'win32':
-                subprocess.Popen([sys.executable, str(setup_script)], 
-                            creationflags=subprocess.CREATE_NO_WINDOW)
-            else:
-                subprocess.Popen([sys.executable, str(setup_script)])
-            
-            self.log_terminal("Launched folder setup script")
+            flags = subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0
+            self._setup_proc = subprocess.Popen([sys.executable, str(setup_script)], creationflags=flags)
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to launch setup:\n{e}")
+            return
+        self._set_status("Set up folders is open")
+        self._setup_before = self._config_stamp()
+        timer = self._setup_timer = QTimer(self)
+        timer.setInterval(500)
+        timer.timeout.connect(self._check_setup_done)
+        timer.start()
+
+    @staticmethod
+    def _config_stamp():
+        try:
+            return CONFIG_FILE.stat().st_mtime_ns
+        except OSError:
+            return None
+
+    def _check_setup_done(self):
+        proc = getattr(self, '_setup_proc', None)
+        if proc is None or proc.poll() is not None:
+            self._setup_timer.stop()
+            self._setup_proc = None
+            if self._config_stamp() == getattr(self, '_setup_before', None):
+                self._set_status("Set up folders closed, nothing changed")
+                return
+            self.load_config()
+            if self.game_dir:
+                self._set_status(f"Skin mods folder: {self.game_dir}")
+                self.parent_browse_path = None
+                self.is_in_subfolder = False
+                self.update_script_visibility()
+                self.load_folder(self.game_dir, is_parent=True)
 
     def _patch_master_ini_after_mod_restore(self, mod_path, task_id=None):
-        """After restoring a mod-level backup, ensure master INI has the mod's path and swapvar entry"""
-        
+        """After restoring a mod-level backup, make sure the master lists the mod's path and its slots."""
+        from scripts import master_ini as mi
+
         def log(msg):
             if task_id:
                 self.update_task_card(task_id, log_message=msg)
-        
+
         mod_path = Path(mod_path)
         character_folder = mod_path.parent
-        
-        # Find master INI in character folder
-        master_ini = None
-        try:
-            for ini_file in character_folder.glob("*.ini"):
-                if ini_file.name.lower() == "desktop.ini":
-                    continue
-                if "disabled" in ini_file.name.lower():
-                    continue
-                with open(ini_file, 'r', encoding='utf-8', errors='surrogateescape') as f:
-                    for line in f:
-                        if line.strip().lower().startswith("; merged mod"):
-                            master_ini = ini_file
-                            break
-                if master_ini:
-                    break
-        except Exception as e:
-            log(f"⚠️ Could not find master INI: {e}")
-            return
-        
-        if not master_ini:
+        master = mi.find_master(character_folder)
+        if not master:
             log("⚠️ No master INI found in character folder — skipping INI patch")
             return
-        
-        log(f"🔍 Checking master INI: {master_ini.name}")
-        
-        # Find the mod's INI file to get its priority and relative path
-        mod_ini = None
-        mod_priority = None
         try:
-            for ini_file in mod_path.rglob("*.ini"):
-                if ini_file.name.lower() == "desktop.ini":
-                    continue
-                if "disabled" in ini_file.name.lower():
-                    continue
-                with open(ini_file, 'r', encoding='utf-8', errors='surrogateescape') as f:
-                    for line in f:
-                        if line.lower().startswith("match_priority ="):
-                            try:
-                                mod_priority = int(line.split("=")[1].strip())
-                                mod_ini = ini_file
-                                break
-                            except ValueError:
-                                pass
-                if mod_priority is not None:
-                    break
-        except Exception as e:
-            log(f"⚠️ Could not read mod INI: {e}")
+            text = mi.read_text(master)
+        except OSError as e:
+            log(f"⚠️ Could not read {master.name}: {e}")
             return
-        
-        if mod_priority is None:
-            log("⚠️ Could not determine mod priority — skipping INI patch")
+        ns = mi.namespace(text)
+        slots = mi.mod_slots(mod_path, ns) if ns else set()
+        if not slots:
+            log("⚠️ Could not find the mod's slot — skipping INI patch")
             return
-        
-        # Build relative path the same way Delete_Mod.py does
+        log(f"📝 {mod_path.name}: slot {', '.join(map(str, sorted(slots)))}")
+
+        new_text = text if mi.is_off(mod_path.name) else mi.add_slots(text, slots)
+        if f".\\{mod_path.name}\\".lower() not in new_text.lower():
+            rx = mi.slot_re(ns)
+            ini = next((f for f in sorted(mod_path.rglob("*.ini"))
+                        if not mi.is_off(f.name) and rx.search(mi.read_text(f))), None)
+            if ini:
+                rel = ".\\" + os.path.relpath(str(ini), str(character_folder)).replace(os.sep, "\\")
+                lines = new_text.splitlines(keepends=True)
+                for i, line in enumerate(lines):
+                    if mi.MERGED_RE.match(line):
+                        body = line.rstrip("\r\n")
+                        lines[i] = body + f", {rel}" + line[len(body):]
+                        break
+                new_text = "".join(lines)
+        if new_text == text:
+            log("✅ Master INI already has the mod — no patch needed")
+            return
         try:
-            relative_path = ".\\" + os.path.relpath(str(mod_ini), str(character_folder)).replace(os.sep, "\\")
-        except Exception as e:
-            log(f"⚠️ Could not build relative path: {e}")
-            return
-        
-        log(f"📝 Mod priority: {mod_priority}, path: {relative_path}")
-        
-        try:
-            with open(master_ini, 'r', encoding='utf-8', errors='surrogateescape') as f:
-                content = f.read()
-                lines = content.splitlines(keepends=True)
-            
-            # Check if path already exists
-            path_exists = any(relative_path in line for line in lines)
-            
-            # Check if priority already in swapvar
-            swapvar_has_priority = False
-            for line in lines:
-                if line.strip().startswith("$swapvar ="):
-                    existing = [x.strip() for x in line.split("=")[1].split(",")]
-                    swapvar_has_priority = str(mod_priority) in existing
-                    break
-            
-            if path_exists and swapvar_has_priority:
-                log("✅ Master INI already has mod entry and swapvar value — no patch needed")
-                return
-            
-            log("🔧 Patching master INI...")
-            new_lines = []
-            patched_path = path_exists
-            patched_swapvar = swapvar_has_priority
-            
-            for line in lines:
-                # Append to the "; Merged Mod:" line
-                if not patched_path and line.strip().lower().startswith("; merged mod"):
-                    # Check it's not already there
-                    if relative_path not in line:
-                        new_line = line.rstrip('\n').rstrip() + f", {relative_path}\n"
-                        new_lines.append(new_line)
-                        patched_path = True
-                        log(f"✅ Added path entry to Merged Mod line: {relative_path}")
-                    else:
-                        new_lines.append(line)
-                        patched_path = True
-                        log("✅ Path already in Merged Mod line")
-                    continue
-                
-                # Patch swapvar
-                if not patched_swapvar and line.strip().startswith("$swapvar ="):
-                    existing = [x.strip() for x in line.split("=")[1].split(",")]
-                    existing = [x for x in existing if x]  # remove empty
-                    existing.append(str(mod_priority))
-                    existing.sort(key=lambda x: int(x) if x.isdigit() else 0)
-                    new_line = "$swapvar = " + ",".join(existing) + "\n"
-                    new_lines.append(new_line)
-                    patched_swapvar = True
-                    log(f"✅ Added {mod_priority} to $swapvar")
-                    continue
-                
-                new_lines.append(line)
-            
-            # If path still not added (no existing "; include" lines found as anchor)
-            if not patched_path:
-                log(f"⚠️ Could not find anchor for path entry — please add manually: {relative_path}")
-            
-            with open(master_ini, 'w', encoding='utf-8', errors='surrogateescape') as f:
-                f.writelines(new_lines)
-            
-            log("✅ Master INI patched successfully")
-            
-        except Exception as e:
+            mi.write_text(master, new_text)
+            log("✅ Master INI patched")
+        except OSError as e:
             log(f"❌ Failed to patch master INI: {e}")
 
     def _set_scripts_enabled(self, enabled):
@@ -2918,8 +3375,8 @@ class ModManagerWindow(QMainWindow):
             self.back_btn.setEnabled(enabled)
         if hasattr(self, 'refresh_btn'):
             self.refresh_btn.setEnabled(enabled)
-        if hasattr(self, 'settings_btn'):
-            self.settings_btn.setEnabled(enabled)
+        if hasattr(self, 'setup_btn'):
+            self.setup_btn.setEnabled(enabled)
 
 
     def _periodic_gc(self):
@@ -3139,7 +3596,7 @@ class ModManagerWindow(QMainWindow):
             self.log_terminal(f"Skin mods folder: {self.game_dir}")
             self.load_folder(self.game_dir, is_parent=True)
         else:
-            self.log_terminal("No skin mods folder set - click the Skin Mods Folder button (top-right)")
+            self.log_terminal("No skin mods folder set - open Scripts › Tools › Set up folders")
         self.log_terminal("TIP: Drag & drop ZIP files or folders to auto-install mods")
         if _is_admin():
             self.log_terminal("WARNING: running as Administrator - Windows blocks drag & drop from a normal "
@@ -3178,13 +3635,6 @@ class ModManagerWindow(QMainWindow):
         self.populate_theme_combo()
         self.theme_combo.currentTextChanged.connect(self.on_theme_combo_changed)
         layout.addWidget(self.theme_combo)
-
-        # was "SETTINGS", which didn't say what it does: it picks the folder that holds the character folders
-        self.settings_btn = QPushButton("SKIN MODS FOLDER")
-        set_glyph(self.settings_btn, 0xE838)
-        self.settings_btn.clicked.connect(self.open_settings)
-        self._update_folder_button()
-        layout.addWidget(self.settings_btn)
 
         return header
 
@@ -3265,6 +3715,16 @@ class ModManagerWindow(QMainWindow):
         layout.addLayout(nav_layout)
         layout.addWidget(self._create_filter_bar())
 
+        self.char_hash_bar = QLabel("")
+        self.char_hash_bar.setObjectName("muted")
+        self.char_hash_bar.setWordWrap(True)
+        self.char_hash_bar.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse |
+                                                   Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.char_hash_bar.setStyleSheet("font-size: 9pt;")
+        self.char_hash_bar.linkActivated.connect(self._copy_hash)
+        self.char_hash_bar.setVisible(False)
+        layout.addWidget(self.char_hash_bar)
+
         from PyQt6.QtGui import QShortcut, QKeySequence
         QShortcut(QKeySequence("Ctrl+F"), self, activated=lambda: (self.search_input.setFocus(), self.search_input.selectAll()))
         QShortcut(QKeySequence("F5"), self, activated=self.refresh_current_folder)
@@ -3282,7 +3742,7 @@ class ModManagerWindow(QMainWindow):
         self.cards_layout = QGridLayout(self.cards_container)
         self.cards_layout.setSpacing(12)
         self.cards_layout.setContentsMargins(0, 2, 8, 8)
-        self.cards_layout.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        self.cards_layout.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter)
 
         scroll.setWidget(self.cards_container)
         layout.addWidget(scroll)
@@ -3340,6 +3800,26 @@ class ModManagerWindow(QMainWindow):
         chip(("rarity", 4), "4\u2605", "Only 4-star characters")
         chip(("element", "?"), "Unsorted",
              "Characters whose element or rarity isn't known.\nRight-click a character card to set them.")
+        self._char_sep = sep
+        sep2 = QFrame()
+        sep2.setFixedSize(1, 18)
+        sep2.setStyleSheet("background: rgba(128,128,128,0.35);")
+        row.addWidget(sep2)
+        self._off_sep = sep2
+        chip(("offchars", None), "Mods off", "Only characters with mods you switched off")
+        self._mod_filter = "all"
+        self._mod_chips = {}
+        for key, text, tip in (("all", "All", "Every mod"), ("on", "On", "Only mods that are on"),
+                               ("off", "Off", "Only mods you switched off")):
+            b = QPushButton(text)
+            b.setObjectName("chip")
+            b.setCheckable(True)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            b.setToolTip(tip)
+            b.clicked.connect(lambda checked, k=key: self._set_mod_filter(k))
+            self._mod_chips[key] = b
+            row.addWidget(b)
+        self._off_chars = False
         row.addStretch(1)
 
         area = QScrollArea()
@@ -3353,10 +3833,75 @@ class ModManagerWindow(QMainWindow):
         self.filter_bar = area
         return area
 
+    def _set_mod_filter(self, key):
+        self._mod_filter = key
+        for k, b in self._mod_chips.items():
+            b.setChecked(k == key)
+        self._apply_filters()
+
+    def _update_mod_chip_counts(self):
+        cards = self.all_folder_cards
+        on = sum(1 for c in cards if not c.disabled_mod)
+        off = sum(1 for c in cards if c.disabled_mod and not c.is_backup)
+        for k, label, n in (("all", "All", len(cards)), ("on", "On", on), ("off", "Off", off)):
+            self._mod_chips[k].setText(f"{label} {n}")
+        show = off > 0 or self._mod_filter != "all"
+        for b in self._mod_chips.values():
+            b.setVisible(show)
+        self._mod_chips["off"].setVisible(off > 0 or self._mod_filter == "off")
+        self.filter_bar.setVisible(show)
+        for k, b in self._mod_chips.items():
+            b.setChecked(k == self._mod_filter)
+
+    def _mark_slots(self):
+        from scripts import master_ini as mi
+        master = mi.find_master(self.current_browse_path) if self.current_browse_path else None
+        ns = mi.namespace(mi.read_text(master)) if master else None
+        if not ns:
+            return
+        worn = _equipped_slots(self.game_dir).get(f"$\\{ns}\\swapvar".lower())
+        for card in self.all_folder_cards:
+            s = mi.mod_slots(card.folder_path, ns)
+            card.set_slots(s, worn is not None and worn in s)
+        worn_cards = [c for c in self.all_folder_cards if c.equipped]
+        if worn_cards:
+            self.all_folder_cards[:] = worn_cards + [c for c in self.all_folder_cards if not c.equipped]
+            cols = max(1, getattr(self, '_grid_cols', 1))
+            for card in self.all_folder_cards:
+                self.cards_layout.removeWidget(card)
+            for i, card in enumerate(self.all_folder_cards):
+                self.cards_layout.addWidget(card, i // cols, i % cols)
+
+    def _show_selected(self):
+        lbl = getattr(self, '_selected_label', None)
+        if lbl is None:
+            return
+        path = self.selected_mod_path
+        name = _off_name(path.name) if path else "none"
+        if len(name) > 30:
+            name = name[:29] + "\u2026"
+        lbl.setText(f"SELECTED MOD  ·  {name.upper()}")
+        lbl.setToolTip(str(path) if path else "Click a mod card to select it")
+
+    def _set_chip_mode(self, is_parent):
+        for (kind, value), b in self._chips.items():
+            b.setVisible(is_parent)
+        self._char_sep.setVisible(is_parent)
+        if not is_parent:
+            self._off_sep.setVisible(False)
+        for b in self._mod_chips.values():
+            b.setVisible(not is_parent)
+
     def _on_chip(self, key, checked):
         kind, value = key
+        if kind == "offchars":
+            self._off_chars = checked
+            self._sync_chips()
+            self._apply_filters()
+            return
         if kind == "all":
             self._cat_element = self._cat_rarity = None
+            self._off_chars = False
         elif kind == "element":
             self._cat_element = value if checked else None
         else:
@@ -3366,8 +3911,10 @@ class ModManagerWindow(QMainWindow):
 
     def _sync_chips(self):
         for (kind, value), b in self._chips.items():
-            if kind == "all":
-                b.setChecked(self._cat_element is None and self._cat_rarity is None)
+            if kind == "offchars":
+                b.setChecked(self._off_chars)
+            elif kind == "all":
+                b.setChecked(self._cat_element is None and self._cat_rarity is None and not self._off_chars)
             elif kind == "element":
                 b.setChecked(self._cat_element == value)
             else:
@@ -3419,7 +3966,12 @@ class ModManagerWindow(QMainWindow):
     def _update_chip_counts(self):
         cards = self.all_folder_cards
         for (kind, value), b in self._chips.items():
-            if kind == "all":
+            if kind == "offchars":
+                n = sum(1 for c in cards if c.off_count)
+                b.setText(f"Mods off {n}")
+                b.setVisible(n > 0 or self._off_chars)
+                self._off_sep.setVisible(n > 0 or self._off_chars)
+            elif kind == "all":
                 n = len(cards)
                 b.setText(f"All {n}")
             elif kind == "element" and value == "?":
@@ -3437,7 +3989,13 @@ class ModManagerWindow(QMainWindow):
         if text and text not in card.folder_name.lower():
             return False
         if self.is_in_subfolder:
+            if self._mod_filter == "on":
+                return not card.disabled_mod
+            if self._mod_filter == "off":
+                return card.disabled_mod and not card.is_backup
             return True
+        if self._off_chars and not card.off_count:
+            return False
         if self._cat_element == "?":
             if card.element is not None and card.rarity is not None:
                 return False
@@ -3463,7 +4021,13 @@ class ModManagerWindow(QMainWindow):
         if card.is_mod:
             return
         from PyQt6.QtWidgets import QMenu
+        from scripts import character_hash_info
         menu = QMenu(self)
+        pos_hash = character_hash_info.master_position(card.folder_path)
+        if pos_hash:
+            menu.addAction(f"Copy position hash {pos_hash}").triggered.connect(
+                lambda _=False, h=pos_hash: self._copy_hash(h))
+            menu.addSeparator()
         el_menu = menu.addMenu("Element")
         for el in character_info.ELEMENTS:
             a = el_menu.addAction(el)
@@ -3481,9 +4045,53 @@ class ModManagerWindow(QMainWindow):
             lambda: self._set_card_category(card, clear=True))
         menu.exec(pos)
 
+    def _copy_hash(self, h):
+        QApplication.clipboard().setText(h)
+        self.log_terminal(f"Copied hash {h}")
+        if hasattr(self, "_set_status"):
+            self._set_status(f"Copied {h}")
+
+    def _update_char_hash_bar(self, char_dir):
+        bar = getattr(self, "char_hash_bar", None)
+        if bar is None:
+            return
+        if char_dir is None:
+            bar.setVisible(False)
+            return
+        from html import escape
+        from scripts import character_hash_info
+        try:
+            info = character_hash_info.collect(char_dir)
+        except OSError:
+            bar.setVisible(False)
+            return
+        if not info["roles"]:
+            bar.setVisible(False)
+            return
+        theme = self.theme_manager.get_theme_data(self.current_theme)
+        accent = theme.get("accent", theme.get("primary", "#e0b354"))
+        warn = "#e5a50a"
+        bits, tips = [], [f"Hashes used by this character's {info['mods']} mods. Click a hash to copy it."]
+        for r in info["roles"]:
+            mark = f" <span style='color:{warn}'>⚠</span>" if r["others"] else ""
+            bits.append(f"{escape(r['label'])} <a href='{r['hash']}' style='color:{accent}; text-decoration:none'>"
+                        f"{r['hash']}</a>{mark}")
+            if r.get("from_master"):
+                tips.append(f"Position {r['hash']} is from the master INI; {r['count']} of {r['total']} mods match it.")
+            for h, n, mods in r["others"]:
+                names = ", ".join(mods[:4]) + (f" +{len(mods) - 4}" if len(mods) > 4 else "")
+                tips.append(f"{r['label']}: {n} mod{'s' if n > 1 else ''} use {h} instead ({names})")
+        text = " &nbsp;·&nbsp; ".join(bits)
+        if info["parts"]:
+            text += "<br>" + " &nbsp;·&nbsp; ".join(f"{escape(p)} {first}" for p, first, _ in info["parts"])
+            tips.append("Second line: the model parts in the IB and their first index (match_first_index).")
+        bar.setText(text)
+        bar.setToolTip("\n".join(tips))
+        bar.setVisible(True)
+
     def _set_card_category(self, card, element=..., rarity=..., clear=False):
         try:
-            self._save_character_override(card.folder_name, element, rarity, clear)
+            self._save_character_override(_off_name(card.folder_name), element, rarity, clear)
         except OSError as e:
             QMessageBox.warning(self, "Couldn't save", f"Couldn't save to config.json:\n{e}")
             return
@@ -3562,6 +4170,10 @@ class ModManagerWindow(QMainWindow):
             "Keep only the characters you name enabled (e.g. klee, keqing).",
             lambda: self.run_script("Disableini.py")))
         parent_layout.addWidget(self._action_button(
+            "Disable specific mods", 0xE8D8,
+            "Turn off only the characters you name (e.g. klee, keqing). Everything else stays as it is.",
+            lambda: self.run_script("Disable_specific.py")))
+        parent_layout.addWidget(self._action_button(
             "Enable all", 0xE73E, "Re-enable every disabled mod and INI.",
             lambda: self.run_script("enable_all.py")))
 
@@ -3599,7 +4211,9 @@ class ModManagerWindow(QMainWindow):
         subfolder_layout = QVBoxLayout(self.subfolder_scripts_group)
         subfolder_layout.setContentsMargins(0, 0, 0, 0)
         subfolder_layout.setSpacing(2)
-        subfolder_layout.addWidget(self._section("Selected mod"))
+        self._selected_label = self._section("Selected mod  ·  none")
+        self._selected_label.setToolTip("Click a mod card to select it")
+        subfolder_layout.addWidget(self._selected_label)
 
         self.subfolder_buttons = {}
         subfolder_scripts = [
@@ -3642,10 +4256,19 @@ class ModManagerWindow(QMainWindow):
 
         layout.addSpacing(8)
         layout.addWidget(self._section("Tools"))
-        layout.addWidget(self._action_button("Set up folders", 0xE8B7,
-                                             "Run the folder structure setup wizard.", self.run_setup_script))
+        self.setup_btn = self._action_button(
+            "Set up folders", 0xE8B7,
+            "Choose your skin mods folder (3DMigoto \\ Mods \\ skin mods)\n"
+            "and create the character folders in it.", self.run_setup_script)
+        layout.addWidget(self.setup_btn)
         layout.addWidget(self._action_button("Script guide", 0xE897,
                                              "What every script does.", self.show_script_guide))
+        self.update_btn = self._action_button(
+            "Check for updates", 0xE895,
+            "Compare your loader DLL and GIMI core with the latest official releases\n"
+            "and show what to download and where to paste it.",
+            lambda: self.check_loader_updates())
+        layout.addWidget(self.update_btn)
         layout.addStretch()
         return widget
 
@@ -4198,10 +4821,20 @@ class ModManagerWindow(QMainWindow):
         usable = width - 10                     # layout margins
         return max(1, (usable + self.CARD_SPACING) // (self.CARD_W + self.CARD_SPACING))
 
+    def _grid_spacing(self, cols):
+        area = getattr(self, 'browser_scroll_area', None)
+        width = (area.viewport().width() if area else 0) - 10
+        if cols < 2 or width < 50:
+            return self.CARD_SPACING
+        return max(self.CARD_SPACING, min((width - cols * self.CARD_W) // (cols - 1), 40))
+
     def _reflow_cards(self, force=False):
         """Re-place the existing cards for the current width; widgets are reused, nothing is recreated."""
         cards = [c for c in self.all_folder_cards if not c.isHidden()]
         cols = self._grid_columns()
+        gap = self._grid_spacing(cols)
+        if gap != self.cards_layout.horizontalSpacing():
+            self.cards_layout.setHorizontalSpacing(gap)
         if not force and cols == getattr(self, '_grid_cols', 0):
             return
         self._grid_cols = cols
@@ -4299,6 +4932,7 @@ class ModManagerWindow(QMainWindow):
         self.all_folder_cards.clear()
         self.selected_mod_path = None
         self.selected_card = None
+        self._show_selected()
         
         self.current_browse_path = folder_path
         self._set_browse_title(folder_path)
@@ -4319,11 +4953,12 @@ class ModManagerWindow(QMainWindow):
             self.back_btn.setVisible(True)
         
         self.update_script_visibility()
+        self._update_char_hash_bar(None if is_parent else folder_path)
         
         try:
             # Get folders list
             folders = [f for f in folder_path.iterdir() if f.is_dir()]
-            folders.sort(key=lambda x: x.name.lower())
+            folders.sort(key=lambda x: (x.name.upper().startswith("DISABLED"), _off_name(x.name).lower()))
             self._set_browse_title(folder_path, len(folders))
             
             # Show loading indicator for large folders
@@ -4339,6 +4974,7 @@ class ModManagerWindow(QMainWindow):
             col = 0
             max_cols = self._grid_columns()
             self._grid_cols = max_cols
+            self.cards_layout.setHorizontalSpacing(self._grid_spacing(max_cols))
             
             current_theme = self.theme_manager.get_theme_data(self.current_theme)
             
@@ -4349,6 +4985,8 @@ class ModManagerWindow(QMainWindow):
                 card.clicked.connect(self.on_card_clicked)
                 if is_parent:
                     card.context_requested.connect(self._show_card_menu)
+                else:
+                    card.toggle_requested.connect(self._toggle_mod)
                 self.cards_layout.addWidget(card, row, col)
                 self.all_folder_cards.append(card)
                 
@@ -4357,10 +4995,19 @@ class ModManagerWindow(QMainWindow):
                     col = 0
                     row += 1
             
-            self.filter_bar.setVisible(is_parent)
+            self.filter_bar.setVisible(True)
+            self._set_chip_mode(is_parent)
             if is_parent:
+                for card in self.all_folder_cards:
+                    card.off_count = _count_off_mods(card.folder_path)
                 self._categorize_cards()
-                if self._cat_element or self._cat_rarity:
+                if self._cat_element or self._cat_rarity or self._off_chars:
+                    self._apply_filters()
+            else:
+                self._mark_slots()
+                self._mod_filter = "off" if self._off_chars else "all"
+                self._update_mod_chip_counts()
+                if self._mod_filter != "all":
                     self._apply_filters()
 
             # Remove loading indicator. (The old lookup at grid cell (0,0) found the first card instead,
@@ -4487,6 +5134,26 @@ class ModManagerWindow(QMainWindow):
         if is_parent:
             self.update_randomizer_button_state()
         
+    def _toggle_mod(self, card):
+        from scripts.mod_toggle import toggle, ToggleError
+        if self.is_installing:
+            QMessageBox.warning(self, "Mod toggle", "Wait for the installation to finish.")
+            return
+        old = Path(card.folder_path)
+        try:
+            new, on, slots = toggle(old)
+        except ToggleError as e:
+            QMessageBox.warning(self, "Mod toggle", str(e))
+            return
+        card.set_folder(new)
+        if self.selected_mod_path == old:
+            self.selected_mod_path = new
+            self._show_selected()
+        self._update_mod_chip_counts()
+        self._apply_filters()
+        note = f"  ·  slot {', '.join(map(str, slots))} {'back in' if on else 'out of'} the cycle" if slots else ""
+        self._set_status(f"{card.display_name} {'on' if on else 'off'}{note}")
+
     def on_card_clicked(self, folder_path):
         if not self.is_in_subfolder:
             self.load_folder(folder_path, is_parent=False)
@@ -4505,23 +5172,11 @@ class ModManagerWindow(QMainWindow):
                     self.selected_card = widget
                     break
             
-            task_id = self.create_task_card(f"Mod Selected: {self.selected_mod_path.name}", focus=False)
-            self.update_task_card(task_id, log_message=f"Name: {self.selected_mod_path.name}")
-            self.update_task_card(task_id, log_message=f"Path: {self.selected_mod_path}")
-            
-            try:
-                ini_files = list(self.selected_mod_path.rglob("*.ini"))
-                ini_files = [f for f in ini_files if not f.name.lower().startswith('disabled') 
-                            and f.name.lower() != 'desktop.ini']
-                self.update_task_card(task_id, log_message=f"INI Files: {len(ini_files)}")
-            except:
-                self.update_task_card(task_id, log_message="INI Files: Unknown")
-            
-            self.update_task_card(task_id, 
-                                log_message="Use scripts panel to perform actions",
-                                status="success",
-                                status_message="Mod ready")
-            
+            self._show_selected()
+            card = self.selected_card
+            slot = f"  ·  slot {', '.join(map(str, card.slots))}" if card and card.slots else ""
+            self._set_status(f"Selected {_off_name(self.selected_mod_path.name)}{slot}")
+
             if hasattr(self, "subfolder_buttons"):
                 self.subfolder_scripts_group.setVisible(True)
                 
@@ -4552,12 +5207,15 @@ class ModManagerWindow(QMainWindow):
         """'Characters  79' at the top level, the character's name inside it; full path in the tooltip."""
         folder_path = Path(folder_path)
         at_top = self.game_dir is not None and folder_path == Path(self.game_dir)
-        name = ("Characters" if at_top else folder_path.name).upper()
+        name = ("Characters" if at_top else _off_name(folder_path.name)).upper()
         noun = ("characters" if at_top else "mods")
         muted = self.theme_manager.get_theme_data(self.current_theme).get('muted', '#8b8f9a')
         extra = f"&nbsp;&nbsp;<span style='color:{muted}; font-family:Segoe UI; font-size:9pt'>{count} {noun.upper()}</span>" \
             if count is not None else ""
         from html import escape
+        if not at_top and _off_name(folder_path.name) != folder_path.name:
+            extra = (f"&nbsp;&nbsp;<span style='color:{muted}; font-family:Segoe UI; font-size:9pt; "
+                     f"font-weight:bold'>· OFF</span>") + extra
         self.browser_path_label.setText(f"{escape(name)}{extra}")
         self.browser_path_label.setToolTip(str(folder_path))
 
@@ -5051,7 +5709,7 @@ class ModManagerWindow(QMainWindow):
         if script_name != "KEY.PY" and not self.current_browse_path and not self.selected_mod_path:
             # Without a folder these scripts would run on the manager's own scripts/ directory
             # (Enable/Disable would rename folders there).
-            QMessageBox.warning(self, "No Folder", "Choose your skin mods folder first (Skin Mods Folder button, top-right).")
+            QMessageBox.warning(self, "No Folder", "Choose your skin mods folder first (Scripts › Tools › Set up folders).")
             return
 
         if script_name == "KEY.PY" and self.selected_mod_path:
@@ -5090,8 +5748,6 @@ class ModManagerWindow(QMainWindow):
         self.script_runner = ScriptRunner(script_path, None, working_dir, *args)
 
         def handle_output(msg):
-            nonlocal leak_check_results
-            
             if is_find_priority:
                 # Log welcome and input prompt
                 if "Welcome!" in msg:
@@ -5355,30 +6011,14 @@ class ModManagerWindow(QMainWindow):
         fix_type = choice_dialog.selected_fix
 
         if self.selected_mod_path:
-            character_folder = self.selected_mod_path.parent
-
-            mod_priority = None
-            try:
-                for ini_file in self.selected_mod_path.rglob("*.ini"):
-                    if ini_file.name.lower() != "desktop.ini" and not ini_file.name.lower().startswith("disabled"):
-                        with open(ini_file, 'r', encoding='utf-8', errors='surrogateescape') as f:
-                            for line in f:
-                                if line.lower().startswith("match_priority ="):
-                                    try:
-                                        mod_priority = int(line.split("=")[1].strip())
-                                        break
-                                    except ValueError:
-                                        pass
-                        if mod_priority is not None:
-                            break
-            except Exception as e:
-                pass
-            
-            if mod_priority is None:
-                QMessageBox.warning(self, "Priority Not Found", 
-                                "Could not find priority value in the selected mod.\n"
-                                "Please ensure the mod has valid INI files.")
-                return
+            from scripts import master_ini as mi
+            character_folder = mi.char_dir_of(self.selected_mod_path) or self.selected_mod_path.parent
+            mod_top = character_folder / self.selected_mod_path.relative_to(character_folder).parts[0] \
+                if self.selected_mod_path != character_folder else self.selected_mod_path
+            master = mi.find_master(character_folder)
+            ns = mi.namespace(mi.read_text(master)) if master else None
+            slots = sorted(mi.mod_slots(mod_top, ns)) if ns else []
+            mod_priority = ", ".join(map(str, slots)) if slots else "none"
 
             mod_name = self.selected_mod_path.name
             char_name = character_folder.name
@@ -5389,9 +6029,9 @@ class ModManagerWindow(QMainWindow):
                 f"Are you sure you want to Apply {fix_type} Fix?\n\n"
                 f"Mod: {mod_name}\n"
                 f"Character: {char_name}\n"
-                f"Priority: {mod_priority}\n"
+                f"Slot: {mod_priority}\n"
                 f"Fix Type: {fix_type}\n\n"
-                f"Path: {self.selected_mod_path}\n\n"
+                f"Path: {mod_top}\n\n"
                 f"This will:\n"
                 f"  • Update the INI\n\n"
                 f"The Backup will be created in the backup folder!",
@@ -5424,8 +6064,8 @@ class ModManagerWindow(QMainWindow):
             self.update_task_card(task_id, log_message=f"Priority: {mod_priority}")
             self.update_task_card(task_id, log_message=f"Fix Type: {fix_type}")
 
-            self.script_runner = ScriptRunner(script_path, None, character_folder, 
-                                            str(character_folder), str(mod_priority), fix_type)
+            self.script_runner = ScriptRunner(script_path, None, character_folder,
+                                            str(mod_top), "0", fix_type)
 
             priority_sent = False
             confirm_sent = False
@@ -5971,30 +6611,14 @@ class ModManagerWindow(QMainWindow):
             return
 
         if self.selected_mod_path:
-            character_folder = self.selected_mod_path.parent
-
-            mod_priority = None
-            try:
-                for ini_file in self.selected_mod_path.rglob("*.ini"):
-                    if ini_file.name.lower() != "desktop.ini" and not ini_file.name.lower().startswith("disabled"):
-                        with open(ini_file, 'r', encoding='utf-8', errors='surrogateescape') as f:
-                            for line in f:
-                                if line.lower().startswith("match_priority ="):
-                                    try:
-                                        mod_priority = int(line.split("=")[1].strip())
-                                        break
-                                    except ValueError:
-                                        pass
-                        if mod_priority is not None:
-                            break
-            except Exception as e:
-                pass
-            
-            if mod_priority is None:
-                QMessageBox.warning(self, "Priority Not Found", 
-                                "Could not find priority value in the selected mod.\n"
-                                "Please ensure the mod has valid INI files.")
-                return
+            from scripts import master_ini as mi
+            character_folder = mi.char_dir_of(self.selected_mod_path) or self.selected_mod_path.parent
+            mod_top = character_folder / self.selected_mod_path.relative_to(character_folder).parts[0] \
+                if self.selected_mod_path != character_folder else self.selected_mod_path
+            master = mi.find_master(character_folder)
+            ns = mi.namespace(mi.read_text(master)) if master else None
+            slots = sorted(mi.mod_slots(mod_top, ns)) if ns else []
+            mod_priority = ", ".join(map(str, slots)) if slots else "none"
 
             mod_name = self.selected_mod_path.name
             char_name = character_folder.name
@@ -6005,8 +6629,8 @@ class ModManagerWindow(QMainWindow):
                 f"Are you sure you want to delete this mod?\n\n"
                 f"Mod: {mod_name}\n"
                 f"Character: {char_name}\n"
-                f"Priority: {mod_priority}\n\n"
-                f"Path: {self.selected_mod_path}\n\n"
+                f"Slot: {mod_priority}\n\n"
+                f"Path: {mod_top}\n\n"
                 f"This will:\n"
                 f"  • Delete the mod folder and all its contents\n"
                 f"  • Remove it from the master INI file\n"
@@ -6027,9 +6651,10 @@ class ModManagerWindow(QMainWindow):
             task_id = self.create_task_card(f"Delete Mod: {mod_name}")
             self.update_task_card(task_id, log_message=f"Deleting mod: {mod_name}")
             self.update_task_card(task_id, log_message=f"Character folder: {char_name}")
-            self.update_task_card(task_id, log_message=f"Priority: {mod_priority}")
+            self.update_task_card(task_id, log_message=f"Slot: {mod_priority}")
 
-            self.script_runner = ScriptRunner(script_path, None, character_folder, str(character_folder))
+            self.script_runner = ScriptRunner(script_path, None, character_folder, str(character_folder),
+                                              "--mod", str(mod_top))
 
             priority_sent = False
             confirm_sent = False
@@ -6399,39 +7024,17 @@ class ModManagerWindow(QMainWindow):
     
     @staticmethod
     def _mod_folders_for_priorities(char_folder, priorities):
-        """Top-level mod folders (inside char_folder) whose INI has one of these match_priority values.
-        Uses the same file rules as All_Orfix_nodress.py. Priority 0 means everything -> the whole folder."""
+        """Top-level mod folders (inside char_folder) that use one of these slots. 0 means everything."""
+        from scripts import master_ini as mi
         char_folder = Path(char_folder)
         wanted = {int(p) for p in priorities}
         if 0 in wanted:
             return [char_folder]
-        found = []
-        for root, dirs, files in os.walk(char_folder):
-            dirs[:] = [d for d in dirs if not d.lower().startswith('disabled')]
-            for name in files:
-                low = name.lower()
-                if not low.endswith('.ini') or low == 'desktop.ini' or 'icon' in low or low.startswith('disabled'):
-                    continue
-                path = Path(root) / name
-                try:
-                    with open(path, 'r', encoding='utf-8', errors='surrogateescape') as fh:
-                        for line in fh:
-                            if line.lower().startswith('match_priority ='):
-                                try:
-                                    value = int(line.split('=')[1].strip())
-                                except ValueError:
-                                    continue
-                                if value in wanted:
-                                    rel = path.relative_to(char_folder).parts
-                                    top = char_folder / rel[0] if len(rel) > 1 else char_folder
-                                    if top not in found:
-                                        found.append(top)
-                                break
-                except OSError:
-                    pass
-        if char_folder in found:            # an INI directly in the character folder matched: back up all of it
-            return [char_folder]
-        return found
+        master = mi.find_master(char_folder)
+        ns = mi.namespace(mi.read_text(master)) if master else None
+        if not ns:
+            return []
+        return [d for d, s in mi.top_mods(char_folder, ns) if not mi.is_off(d.name) and s & wanted]
 
     def _start_next_fix(self):
         """Internal method to handle sequential ORFIX/NNFIX applications"""
@@ -6737,9 +7340,9 @@ class ModManagerWindow(QMainWindow):
             self.update_task_card(task_id,
                                 log_message="Skin mods folder not set",
                                 status="failed",
-                                status_message="Click the Skin Mods Folder button (top-right)")
+                                status_message="Open Scripts › Tools › Set up folders")
             QMessageBox.critical(self, "Skin Mods Folder Not Set", 
-                               "Please choose your skin mods folder first:\nclick the Skin Mods Folder button (top-right).")
+                               "Please choose your skin mods folder first:\nopen Scripts › Tools › Set up folders.")
             return
         
         auto_installer_script = SCRIPTS_DIR / "auto_mod_installer.py"
@@ -6756,7 +7359,7 @@ class ModManagerWindow(QMainWindow):
         # Check the randomizer ONCE here. The installer also checks, but it runs once per dropped file,
         # so a multi-file drop showed the "Randomizer Is Active" popup again for every file.
         try:
-            randomizer_on = next(self.game_dir.rglob("randomizer_backup_*.ini.txt"), None) is not None
+            randomizer_on = next(Path(self.game_dir).glob("*/randomizer_backup_*.ini.txt"), None) is not None
         except OSError:
             randomizer_on = False
         if randomizer_on:

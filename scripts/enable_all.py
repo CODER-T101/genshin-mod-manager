@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 
 def remove_all_disabled_from_folders(path):
@@ -11,7 +12,7 @@ def remove_all_disabled_from_folders(path):
         item_path = os.path.join(path, item)
         # only a leading "DISABLED" (the old code also cut it out of the middle of names)
         if os.path.isdir(item_path) and not os.path.islink(item_path) and item.upper().startswith("DISABLED"):
-            new_name = os.path.join(path, item[len("DISABLED"):])
+            new_name = os.path.join(path, re.sub(r"^disabled[_\- ]?", "", item, flags=re.I))
             if os.path.exists(new_name):
                 print(f"Skipped '{item}': '{os.path.basename(new_name)}' already exists")
                 continue

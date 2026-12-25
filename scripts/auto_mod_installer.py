@@ -8,6 +8,8 @@ import importlib
 import time
 import tempfile
 from pathlib import Path
+from slot_notice import ensure_slot_notice
+import master_ini as mi
 
 REQUIRED_PACKAGES = [
     "rarfile",
@@ -456,30 +458,31 @@ failed_items = []
 
 # Character folder destinations
 DEST_CHARACTER_FOLDERS = [
-    'aino', 'aloy', 'amber', 'arataki itto',
-    'arlecchino', 'ayaka', 'barbara', 'beidou',
-    'bennett', 'candace', 'charlotte', 'chevreuse',
-    'chiori', 'chongyun', 'citlali', 'collei',
-    'columbina', 'cyno', 'dahlia', 'dehya',
-    'diluc', 'diona', 'dori', 'escoffier',
-    'faruzan', 'fischl', 'freminet', 'furina',
-    'gaming', 'ganyu', 'gorou', 'heizou',
-    'hutao', 'illuga', 'jean', 'kachina',
-    'kaeya', 'kaveh', 'kazuha', 'keqing',
-    'kirara', 'klee', 'kujosara', 'kuki shinobu',
-    'lanyan', 'lauma', 'layla', 'lisa',
-    'lynette', 'mavuika', 'mika', 'mizuki',
-    'mona', 'mualani', 'nahida', 'nefer',
-    'neuvillette', 'ningguang', 'noelle', 'ororon',
-    'qiqi', 'raiden', 'razor', 'rosaria',
-    'sayu', 'sethos', 'skirk', 'sucrose',
-    'thoma', 'tighnari', 'varesa', 'xiangling',
-    'xianyun', 'xilonen', 'xingqiu', 'xinyan',
-    'yanfei', 'yaoyao', 'yelan', 'yunjin',
-    'zhongli', 'zibai'
+    'aino', 'aloy', 'amber', 'anastasya',
+    'arataki itto', 'arlecchino', 'ayaka', 'barbara',
+    'beidou', 'bennett', 'candace', 'charlotte',
+    'chevreuse', 'chiori', 'chongyun', 'citlali',
+    'collei', 'columbina', 'cyno', 'dahlia',
+    'dehya', 'diluc', 'diona', 'dori',
+    'escoffier', 'faruzan', 'fischl', 'freminet',
+    'furina', 'gaming', 'ganyu', 'gorou',
+    'heizou', 'hutao', 'illuga', 'jean',
+    'kachina', 'kaeya', 'kaveh', 'kazuha',
+    'keqing', 'kirara', 'klee', 'kujosara',
+    'kuki shinobu', 'lanyan', 'lauma', 'layla',
+    'lisa', 'lynette', 'mavuika', 'mika',
+    'mizuki', 'mona', 'mualani', 'nahida',
+    'nefer', 'neuvillette', 'ningguang', 'noelle',
+    'ororon', 'qiqi', 'raiden', 'razor',
+    'rosaria', 'sayu', 'sethos', 'skirk',
+    'sucrose', 'thoma', 'tighnari', 'varesa',
+    'xiangling', 'xianyun', 'xilonen', 'xingqiu',
+    'xinyan', 'yanfei', 'yaoyao', 'yelan',
+    'yunjin', 'zhongli', 'zibai'
 ]
 
 ALIASES = {
+
 
 
     "Albedo": "???", "Alhaitham": "???", "Aloy": "aloy", 'Aino': "aino", 'Dehya': "dehya",
@@ -523,7 +526,8 @@ ALIASES = {
     "Columbina": "columbina",
     "Varesa": "varesa",
     "Escoffier": "escoffier",
-    "Zibai": "zibai"
+    "Zibai": "zibai",
+    "Anastasya": "anastasya"
 }
 
 def normalize(name: str):
@@ -536,6 +540,7 @@ NORMALIZED_MAP = {normalize(name): name for name in DEST_CHARACTER_FOLDERS}
 def fetch_character_vb_hashes():
     """Fetch character VB hash mappings"""
     vbpos_hashes = {
+
 
 
 
@@ -669,7 +674,8 @@ def fetch_character_vb_hashes():
         "Illuga": ["f6b6a8bc"],
         "Skirk": ["1d025d3b"],
         "Escoffier": ["08361b1d", "13433454", "1569d000"],
-        "Zibai": ["4a9f2849"]
+        "Zibai": ["4a9f2849"],
+        "Anastasya": ["9cb0acd9", "8efab0cf", "f92066c1", "dabb7097"]
     }
     return vbpos_hashes
 
@@ -727,63 +733,23 @@ def get_swapvar_and_namespace(file_name , log_func = None):
 
             
 def get_master_ini_file(dest_folder):
-    try:
-        script_dir = os.path.abspath(dest_folder)
-        ini_files = glob.glob(os.path.join(script_dir, "*.ini"))
-        
-        ini_files = [file for file in ini_files if os.path.basename(file).lower() != "desktop.ini" and ('disabled' not in os.path.basename(file).lower())]
-
-        if not ini_files:
-            raise FileNotFoundError("No .ini file found in the script's folder.")
-            
-        for i,file in enumerate(ini_files):
-            with open(file, encoding='utf-8', errors='surrogateescape') as f:
-                merge_content = f.readlines()
-            
-            for line in merge_content:
-                if line.strip().lower().startswith('; merged mod'):
-                    print(f"Master .ini file found: {ini_files[i]}\n")
-                    return ini_files[i]
-
-    except Exception as e:
-        print(f"Error in get_master_ini_file: {e}")
-        raise
+    master = mi.find_master(dest_folder)
+    if not master:
+        raise FileNotFoundError("No master .ini (Master*.ini or one with a '; Merged Mod' line) in this folder.")
+    print(f"Master .ini file found: {master}\n")
+    return str(master)
 
 def get_swapvar_and_namespace_from_master_ini(master_ini_path,n):
-    try:
-        swapvar_value = 0
-        namespace = ""       
-        with open(master_ini_path, 'r', encoding='utf-8', errors='surrogateescape') as f:
-            in_keyswap_section = False
-            for line in f:
-                line = line.strip()
-                
-                if line.lower().startswith('[keyswap]'):
-                    in_keyswap_section = True
-                    continue
-
-                if in_keyswap_section:
-                    if "$swapvar" in line:
-                        try:
-                            # Get the existing swapvar values and determine the next available value
-                            existing_values = line.split('=')[1].strip().split(',')
-                            swapvar_value = max(map(int, existing_values)) + 1  # Find the max value and increment
-                            if n == 1:
-                                print(f"Found existing swapvar values: {existing_values}. Next swapvar will be: {swapvar_value}\n\n")
-                            break
-                        except ValueError:
-                            print("Error in updating swapvar values")
-                            pass
-                    
-                if "namespace" in line.lower():
-                    parts = line.split('=')  # Corrected to split by '='
-                    if len(parts) == 2:
-                        namespace = parts[1].strip()
-        
-        return swapvar_value, namespace
-    except Exception as e:
-        print(f"Error in get_swapvar_and_namespace_from_master_ini: {e}")
-        raise
+    text = mi.read_text(master_ini_path)
+    namespace = mi.namespace(text)
+    listed = mi.slots(text) or []
+    if os.path.basename(master_ini_path).lower().startswith("master"):
+        swapvar_value = mi.next_slot(master_ini_path, text)
+    else:
+        swapvar_value = max(listed) + 1 if listed else 0
+    if n == 1 and listed:
+        print(f"Found existing swapvar values: {listed}. Next swapvar will be: {swapvar_value}\n\n")
+    return swapvar_value, namespace
 
 def get_relative_path(file_path, base_dir):
     try:
@@ -1015,7 +981,6 @@ def process_ini_file(new_ini_path, swapvar_value, master_ini_path, base_dir, nam
         with open(master_ini_path, 'r', encoding='utf-8', errors='surrogateescape') as f:
             master_ini_content = f.readlines()
 
-        in_keyswap_section = False
         in_merged_mod_section = False
         new_relative_path = get_relative_path(new_ini_path, base_dir)
 
@@ -1024,16 +989,6 @@ def process_ini_file(new_ini_path, swapvar_value, master_ini_path, base_dir, nam
         for i, line in enumerate(master_ini_content):
             stripped_line = line.strip()
 
-            if stripped_line.lower().startswith('[keyswap]'):
-                in_keyswap_section = True
-                continue
-
-            if in_keyswap_section and '$swapvar' in stripped_line:
-                existing_values = stripped_line.split('=')[1].strip().split(',')
-                existing_values = list(map(str.strip, existing_values))
-                if str(swapvar_value) not in existing_values:
-                    existing_values.append(str(swapvar_value))
-                master_ini_content[i] = f"$swapvar = {','.join(existing_values)}\n"
     
             if stripped_line.strip().lower().startswith('; merged mod:'):
                 in_merged_mod_section = True
@@ -1045,6 +1000,9 @@ def process_ini_file(new_ini_path, swapvar_value, master_ini_path, base_dir, nam
 
         if not in_merged_mod_section:
             master_ini_content.append(f"; Merged Mod: {new_relative_path}\n")
+
+        master_ini_content = mi.add_slots("".join(master_ini_content), [swapvar_value]).splitlines(keepends=True)
+        ensure_slot_notice(master_ini_content, swapvar_value, master_ini_path)
 
         with open(master_ini_path, 'w', encoding='utf-8', errors='surrogateescape') as f:
             f.writelines(master_ini_content)

@@ -6,6 +6,7 @@ alternative names (hutao / hu tao, raiden / raiden shogun ...) are listed as ali
 Characters that are missing here can be set by right-clicking their card in the app;
 those choices are stored in config.json under "character_info" and win over this table.
 """
+import re
 
 ELEMENTS = ("Pyro", "Hydro", "Anemo", "Electro", "Dendro", "Cryo", "Geo")
 
@@ -170,9 +171,11 @@ _LOOKUP.update({_key(a): _TABLE[t] for a, t in _ALIASES.items()})
 def lookup(folder_name, overrides=None):
     """(element, rarity) for a character folder; either can be None when unknown.
     overrides: {folder_name: {"element": ..., "rarity": ...}} chosen by the user."""
+    folder_name = re.sub(r"^disabled[_\- ]?", "", str(folder_name), flags=re.I)
     element, rarity = _LOOKUP.get(_key(folder_name), (None, None))
     if overrides:
-        own = overrides.get(folder_name) or overrides.get(_key(folder_name)) or {}
+        own = overrides.get(folder_name) or overrides.get(_key(folder_name)) or next(
+            (v for k, v in overrides.items() if _key(k) == _key(folder_name)), None) or {}
         if own.get("element") in ELEMENTS:
             element = own["element"]
         if own.get("rarity") in (4, 5):

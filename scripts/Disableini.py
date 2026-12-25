@@ -3,6 +3,13 @@ import re
 import sys
 
 mods_folder = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
+OFF_RE = re.compile(r"^disabled[_\- ]?", re.I)
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+try:
+    from character_info import _ALIASES
+except ImportError:
+    _ALIASES = {}
 
 def disable_folders_in_current_dir(characters):
     """
@@ -25,7 +32,7 @@ def disable_folders_in_current_dir(characters):
             if os.path.isdir(item_path):
                 if not item.lower().startswith("disabled"):
                     # Check if any character name is in the folder name
-                    should_skip = any(char in _norm(item) for char in characters)
+                    should_skip = _norm(item) in characters
                     
                     if not should_skip:
                         # Disable this folder
@@ -73,8 +80,8 @@ def remove_all_disabled_from_folders():
         return
     for item in items:
         item_path = os.path.join(mods_folder, item)
-        if os.path.isdir(item_path) and not os.path.islink(item_path) and item.startswith("DISABLED"):
-            new_name = os.path.join(mods_folder, item[len("DISABLED"):])
+        if os.path.isdir(item_path) and not os.path.islink(item_path) and OFF_RE.match(item):
+            new_name = os.path.join(mods_folder, OFF_RE.sub("", item))
             if os.path.exists(new_name):
                 print(f"Skipped '{item}': '{os.path.basename(new_name)}' already exists")
                 continue
@@ -82,6 +89,24 @@ def remove_all_disabled_from_folders():
                 os.rename(item_path, new_name)
             except Exception as e:                   # keep going with the other folders
                 print(f"Error 102 ({item}): {e}")
+
+def resolve(names, folders):
+    """Typed names -> character folder names (normalised). Exact name or nickname first; a partial name only
+    when it fits exactly one character. Returns (found, problems)."""
+    aliases = {_norm(a): _norm(t) for a, t in _ALIASES.items()}
+    keys = sorted({_norm(OFF_RE.sub("", f)) for f in folders})
+    found, problems = [], []
+    for name in names:
+        wanted = {name, aliases.get(name, name)}
+        hits = [k for k in keys if k in wanted] or [k for k in keys if any(w in k for w in wanted)]
+        if not hits:
+            problems.append(f"'{name}' doesn't match any character")
+        elif len(hits) > 1:
+            problems.append(f"'{name}' matches several characters ({', '.join(hits)}); type more of the name")
+        else:
+            found.append(hits[0])
+    return found, problems
+
 
 def safe_print(text):
     """Print text safely, handling encoding errors"""
@@ -107,7 +132,13 @@ if __name__ == "__main__":
         print("No characters specified. Disabling all folders...")
         characters = []
     else:
-        characters = parse_characters(user_input)
+        folders = [f for f in os.listdir(mods_folder) if os.path.isdir(os.path.join(mods_folder, f))]
+        characters, problems = resolve(parse_characters(user_input), folders)
+        if problems:
+            for p in problems:
+                print(f"❌ {p}")
+            print("\nNothing was changed.")
+            sys.exit(1)
     
     print(f"\nSearching for: {', '.join(characters) if characters else 'None (disable all)'}")
     print(f"Mods folder: {mods_folder}\n")

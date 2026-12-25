@@ -40,6 +40,7 @@ def check_ini_files(root_dir):
                         continue
 
                     section = None
+                    shader_text = False
                     for line_num, line in enumerate(content, start=1):
                         try:
                             stripped = line.strip()
@@ -53,6 +54,7 @@ def check_ini_files(root_dir):
                                 stack = []
                                 section = sec_match.group(1)
                                 key = section.lower()           # 3DMigoto section names ignore case
+                                shader_text = key.startswith("shaderregex") and "." in key
                                 if key in seen_sections:
                                     duplicate_sections[file_path].append(
                                         f"Duplicate section [{section}] at line {line_num}"
@@ -63,6 +65,8 @@ def check_ini_files(root_dir):
                             ns = RE_NAMESPACE.match(stripped)
                             if ns and section is None:
                                 file_ns = ns.group(1).lower()
+                            if shader_text:
+                                continue
                             if RE_ELSE.match(stripped):
                                 if not stack:
                                     issues.append(f"'{stripped.split()[0]}' without an open 'if' at line {line_num}")

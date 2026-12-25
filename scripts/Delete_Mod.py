@@ -1,47 +1,40 @@
 import os
 import re
-import glob
 import shutil
 import sys
 
-master = ""
-deleted = False  # set by final() when a mod folder was actually removed
+import master_ini as mi
+
+from pathlib import Path
 
 
 def compact_slots(location, master_path, removed):
     """Close the gap left by deleting slot `removed`: every slot above it moves down by one.
 
-    Updates the master's $swapvar cycle, and in each enabled mod .ini the
+    Updates the master's $swapvar cycle, and in every mod .ini, switched-off mods included, the
     `$\\<namespace>\\swapvar == N` checks plus the matching `match_priority = N` lines,
     so the numbering stays 0,1,2,... and the manager can still find mods by priority.
     """
-    with open(master_path, "rb") as f:
-        mb = f.read()
-    ns_m = re.search(rb"^\s*namespace\s*=\s*(\S+)", mb, re.M | re.I)
-    if not ns_m:
+    text = mi.read_text(master_path)
+    ns = mi.namespace(text)
+    if not ns:
         print("⚠️ No namespace in master .ini; numbering left as is.")
         return
-    ns = ns_m.group(1)
-    slot_re = re.compile(rb"(\$\\" + re.escape(ns) + rb"\\swapvar\s*==\s*)(\d+)", re.I)
-    prio_re = re.compile(rb"^(\s*match_priority\s*=\s*)(\d+)", re.M | re.I)
+    slot_re = mi.slot_re(ns)
+    prio_re = re.compile(r"^(\s*match_priority\s*=\s*)(\d+)", re.M | re.I)
 
     def shift(v):
         return v - 1 if v > removed else v
 
-    # master cycle line
-    cyc = re.search(rb"^(\$swapvar\s*=\s*)([\d,\s]+?)(\r?)$", mb, re.M)
-    if cyc:
-        vals = [int(x) for x in cyc.group(2).replace(b" ", b"").split(b",") if x]
-        vals = sorted({shift(v) for v in vals if v != removed})
-        new = ",".join(map(str, vals)).encode()
-        mb = mb[:cyc.start(2)] + new + mb[cyc.end(2):]
-        with open(master_path, "wb") as f:
-            f.write(mb)
+    listed = mi.slots(text)
+    if listed is not None:
+        new_text = mi.set_slots(text, {shift(v) for v in listed if v != removed})
+        if new_text != text:
+            mi.write_text(master_path, new_text)
 
     changed = 0
     master_norm = os.path.normcase(os.path.abspath(master_path))
     for root, dirs, files in os.walk(location):
-        dirs[:] = [d for d in dirs if not d.lower().startswith("disabled")]
         for name in files:
             low = name.lower()
             if not low.endswith(".ini") or low.startswith("disabled") or low == "desktop.ini":
@@ -49,167 +42,119 @@ def compact_slots(location, master_path, removed):
             path = os.path.join(root, name)
             if os.path.normcase(os.path.abspath(path)) == master_norm:
                 continue
-            with open(path, "rb") as f:
-                b = f.read()
-            slots = {int(v) for _, v in slot_re.findall(b)}
+            b = mi.read_text(path)
+            slots = {int(v) for v in slot_re.findall(b)}
             if not slots or max(slots) <= removed:
                 continue
-            nb = slot_re.sub(lambda m: m.group(1) + str(shift(int(m.group(2)))).encode(), b)
+            nb = slot_re.sub(lambda m: m.group(0)[:m.start(1) - m.start(0)] + str(shift(int(m.group(1)))), b)
             nb = prio_re.sub(
-                lambda m: m.group(1) + str(shift(int(m.group(2)))).encode()
+                lambda m: m.group(1) + str(shift(int(m.group(2))))
                 if int(m.group(2)) in slots else m.group(0),
                 nb,
             )
             if nb != b:
-                with open(path, "wb") as f:
-                    f.write(nb)
+                mi.write_text(path, nb)
                 changed += 1
     print(f"✅ Renumbered slots above {removed} (moved down by 1) in {changed} file(s).")
 
 
 def get_master_ini_file(location):
+    master = mi.find_master(location)
+    if master:
+        print(f"✅ Master .ini file found: {master}\n")
+        return str(master)
+    return None
+
+
+def ask(prompt):
+    print(prompt)
     try:
-        ini_files = glob.glob(os.path.join(location, "*.ini"))
-        ini_files = [
-            file for file in ini_files
-            if os.path.basename(file).lower() != "desktop.ini"
-            and "disabled" not in os.path.basename(file).lower()
-            and "icon" not in os.path.basename(file).lower()
-        ]
-
-        if not ini_files:
-            raise FileNotFoundError("⚠️ No .ini file found in the script's folder.")
-
-        for file in ini_files:
-            with open(file, encoding="utf-8", errors="surrogateescape") as f:
-                merge_content = f.readlines()
-
-            for line in merge_content:
-                if line.strip().lower().startswith("; merged mod"):
-                    print(f"✅ Master .ini file found: {file}\n")
-                    return file
-
-    except Exception as e:
-        print(f"❌ Error in get_master_ini_file: {e}")
-        raise
+        return input().strip()
+    except EOFError:
+        return ""
 
 
-def get_relative_path(file_path, base_dir):
+def delete_mod(location, master_path, mod_dir, ns):
+    """Delete one mod: its folder, its installer backup copy, its master entries and its slots; then renumber."""
+    mod_dir = Path(mod_dir)
+    if not mod_dir.is_dir():
+        print(f"⚠️ Mod folder not found: {mod_dir}")
+        return False
+    if os.path.normcase(os.path.abspath(mod_dir)) == os.path.normcase(os.path.abspath(location)) \
+            or os.path.normcase(os.path.abspath(mod_dir.parent)) != os.path.normcase(os.path.abspath(location)):
+        print("⚠️ Refusing: that isn't a mod folder inside this character. Nothing was deleted.")
+        return False
+    slots = mi.mod_slots(mod_dir, ns)
+    shown = ", ".join(map(str, sorted(slots))) if slots else "none"
+    print(f"Mod: {mod_dir.name}  (slot {shown})")
+    if ask("Do you want to delete this mod? (y/n): ").lower() != "y":
+        print("✅ No changes were made!\n")
+        return False
+    twin = mi.backup_twin(mod_dir)
     try:
-        relative_path = os.path.relpath(file_path, base_dir).replace(os.sep, "\\")
-        return relative_path
-    except Exception as e:
-        print(f"Error in get_relative_path: {e}")
-        raise
-
-
-def final(relative):
-    print("Do you want to delete this mod? (y/n): ")
-    # a = input(f"Do you want to delete {relative} (y/n): ")
-    a = input()
-    if a.lower() == "y":
-        norm_path = os.path.normpath(relative.lstrip(".\\"))
-        top = norm_path.split(os.sep)[0]
-        parent_folder = os.path.join(location, top)          # absolute: never depends on the working directory
-        if os.path.normcase(os.path.abspath(parent_folder)) == os.path.normcase(os.path.abspath(location)):
-            print("⚠️ Refusing to delete the character folder itself.")
-            return
-
-        if os.path.isdir(parent_folder):
-            try:
-                shutil.rmtree(parent_folder)
-                global deleted
-                deleted = True
-                print(f"✅ Deleted parent folder: {parent_folder}")
-            except Exception as e:
-                print(f"❌ Failed to delete {parent_folder}: {e}")
-        else:
-            print(f"⚠️ Parent folder not found: {parent_folder}")
-        updated_content = []
+        shutil.rmtree(mod_dir)
+    except OSError as e:
+        print(f"❌ Failed to delete {mod_dir}: {e}")
+        return False
+    print(f"✅ Deleted mod folder: {mod_dir}")
+    if twin:
+        shutil.rmtree(twin, ignore_errors=True)
+        print(f"✅ Deleted its installer backup: {twin.name}")
+    text = mi.read_text(master_path)
+    new = mi.remove_slots(mi.remove_mod_path(text, mod_dir.name), slots)
+    if new != text:
+        mi.write_text(master_path, new)
+    for s in sorted(slots, reverse=True):
         try:
-            with open(master, "r", encoding="utf-8", errors="surrogateescape") as f:
-                lines = f.readlines()
-
-            for line in lines:
-                line = line.replace((relative + ","), "").replace("  ", " ")
-                line = line.replace(relative, "").replace("  ", " ")
-
-                if line.strip().startswith("$swapvar ="):
-                    numbers = [x.strip() for x in line.split("=")[1].split(",")]
-                    numbers = [x for x in numbers if x != str(user_input)]
-                    line = "$swapvar = " + ",".join(numbers) + "\n"
-
-                updated_content.append(line)
-
-            with open(master, "w", encoding="utf-8", errors="surrogateescape") as f:
-                f.writelines(updated_content)
-
-        except FileNotFoundError:
-            print(f"⚠️ Error: File '{master}' not found.")
+            compact_slots(location, master_path, s)
         except Exception as e:
-            print(f"❌ Error processing file: {master}\nReason: {e}\n")
-    else:
-        print("✅ No changes were made!\n\n")
+            print(f"⚠️ Mod deleted, but renumbering failed: {e}")
+    return True
 
 
-def change(ini_file_path, priority, location):
-    try:
-        with open(ini_file_path, "r", encoding="utf-8", errors="surrogateescape") as f:
-            lines = f.readlines()
-
-        for line in lines:
-            if line.lower().startswith("match_priority ="):
-                try:
-                    value = int(line.split("=")[1].strip())
-                    if priority == 0 or value == priority:
-                        new_relative_path = get_relative_path(ini_file_path, location)
-                        new_relative_path = ".\\" + new_relative_path
-                        final(new_relative_path)
-                        break
-                except ValueError:
-                    pass  # not a valid number
-    except Exception as e:
-        print(f"❌ Error processing file: {ini_file_path}\nReason: {e}\n")
-
-
-def process(folder_path, priority, location):
-    for root, dirs, files in os.walk(folder_path):
-        # Skip disabled folders
-        dirs[:] = [d for d in dirs if not d.lower().startswith("disabled")]
-        for file in files:
-            file_lower = file.lower()
-            if (
-                file_lower.endswith(".ini")
-                and file_lower != "desktop.ini"
-                and "icon" not in file_lower
-                and not file_lower.startswith("disabled")
-            ):
-                ini_file_path = os.path.normpath(os.path.join(root, file))
-                change(ini_file_path, priority, location)
-
-
-if __name__ == "__main__":
+def main():
     location = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.getcwd())
     master = get_master_ini_file(location)
     if not master:
-        # Without the merged master INI the mod would be deleted but stay listed in it: stop before touching anything.
         print("❌ No merged master .ini ('; Merged Mod') found in this folder. Nothing was deleted.")
         sys.exit(1)
-    if glob.glob(os.path.join(glob.escape(location), "randomizer_backup_*.ini.txt")):
-        # Deleting renumbers the skins, but the Randomizer has most of them disabled and will restore the old master.
+    if mi.randomizer_on(location):
         print("❌ The Randomizer is ON. Turn it off first, then delete the mod. Nothing was deleted.")
         sys.exit(1)
-    print("Enter the Mod index to remove it (or '/' to quit): ")
-    user_input = input().strip()
+    ns = mi.namespace(mi.read_text(master))
+    if not ns:
+        print("❌ The master .ini has no namespace line, so slots can't be read. Nothing was deleted.")
+        sys.exit(1)
+
+    if "--mod" in sys.argv:
+        i = sys.argv.index("--mod")
+        target = sys.argv[i + 1] if i + 1 < len(sys.argv) else ""
+        delete_mod(location, master, target, ns)
+        return
+
+    user_input = ask("Enter the Mod index to remove it (or '/' to quit): ")
     if user_input == "/":
         print("✅ No changes were made!")
-    elif not user_input.isdigit():
+        return
+    if not user_input.isdigit():
         print("❌ Please enter a number. No changes were made.")
-    else:
-        a = int(user_input)
-        process(location, a, location)
-        if deleted and a > 0:
-            try:
-                compact_slots(location, master, a)
-            except Exception as e:
-                print(f"⚠️ Mod deleted, but renumbering failed: {e}")
+        return
+    wanted = int(user_input)
+    if wanted == 0:
+        for mod_dir, _ in mi.top_mods(location, ns):
+            if mod_dir.exists():
+                delete_mod(location, master, mod_dir, ns)
+        return
+    users = [d for d, s in mi.top_mods(location, ns) if wanted in s]
+    if not users:
+        print(f"⚠️ No mod uses slot {wanted}. Nothing was deleted.")
+        return
+    if len(users) > 1:
+        print(f"⚠️ Slot {wanted} is used by more than one mod: {', '.join(d.name for d in users)}.")
+        print("Select the one you want on its card and use Delete mod. Nothing was deleted.")
+        return
+    delete_mod(location, master, users[0], ns)
+
+
+if __name__ == "__main__":
+    main()

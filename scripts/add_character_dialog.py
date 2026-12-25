@@ -12,6 +12,7 @@ from PyQt6.QtGui import QFont
 from pathlib import Path
 import re
 import shutil
+from scripts.slot_notice import new_master_block
 
 try:
     from scripts import hash_lookup
@@ -653,25 +654,8 @@ class AddCharacterDialog(QDialog):
                 ini_path = folder_path / f"Master{char_name}.ini"
 
                 if not ini_path.exists():
-                    # Skin-number pop-up ("<Name> 3") shown whenever the skin changes.
-                    # Must sit BEFORE [KeySwap]: the installer rewrites $swapvar lines after it.
-                    shown_name = " ".join(w.capitalize() for w in char_name.replace("_", " ").split())
-                    shown_name = shown_name.encode("ascii", "replace").decode()
-                    slot_lines = ["; Slot pop-up: shows the skin number when it changes",
-                                  "[CommandListSlotNotice]",
-                                  "if $active == 1 && $shownslot != $swapvar",
-                                  "    $shownslot = $swapvar"]
-                    for i in range(100):
-                        slot_lines.append(f"    {'if' if i == 0 else 'else if'} $swapvar == {i}")
-                        slot_lines.append(f"        pre Resource\\ShaderFixes\\help.ini\\Notification = ResourceSlotNotice{i}")
-                    slot_lines += ["    endif",
-                                   "    pre run = CustomShader\\ShaderFixes\\help.ini\\FormatText",
-                                   "    pre $\\ShaderFixes\\help.ini\\notification_timeout = time + 3.0",
-                                   "endif", ""]
-                    for i in range(100):
-                        label = f"{shown_name} {i}" + (" (original)" if i == 0 else "")
-                        slot_lines += [f"[ResourceSlotNotice{i}]", "type = Buffer", f'data = "{label}"', ""]
-                    slot_block = "\n".join(slot_lines) + "\n"
+
+                    slot_block = new_master_block(char_name) + "\n"
 
                     ini_content = (
                         f"; Merged Mod:\n\n"

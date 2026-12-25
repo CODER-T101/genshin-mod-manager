@@ -19,6 +19,11 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+try:
+    import master_ini as mi
+except ImportError:
+    from scripts import master_ini as mi
+
 BACKUP_PREFIX = "randomizer_backup_"
 STATE_FILE = "randomizer_disabled.txt"       # folders the randomizer itself disabled, one name per line
 HISTORY_FILE = "randomizer_history.json"     # in the mods folder: {character: [skins already shown]}
@@ -56,7 +61,7 @@ def write_text(path, text):
 
 
 def find_master_ini(char_folder):
-    return next(iter(sorted(char_folder.glob("Master*.ini"))), None)
+    return mi.find_master(char_folder)
 
 
 def find_backup(char_folder):
