@@ -3,7 +3,7 @@
 A feature-rich, GUI-based mod manager for Genshin Impact using 3DMigoto. Simplify your modding workflow with automated installation, profile management, and powerful utilities.
 
 ![Python Version](https://img.shields.io/badge/python-3.10-blue.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
+![License](https://img.shields.io/badge/license-ORL--1.0-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)
 
 ## ✨ Features
@@ -216,9 +216,11 @@ Contributions are welcome! Please follow these steps:
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
+All contributions are subject to review and approval by the project maintainer. Only approved contributions may be merged into the official project.
+
 ## 📝 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the ORL-1.0 License - see the [LICENSE](LICENSE) file for details.
 
 One exception: `scripts/All_Orfix_nodress.py` is licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html), because its built-in part list comes from [GI-Model-Importer-Assets](https://github.com/SilentNightSound/GI-Model-Importer-Assets) (GPL-3.0).
 
@@ -226,7 +228,7 @@ One exception: `scripts/All_Orfix_nodress.py` is licensed under the [GPL-3.0](ht
 
 This tool is for educational purposes and personal use only. Modding games may violate Terms of Service. Use at your own risk.
 
-## 🙏 Credits
+## ⭐ Credits
 
 - **3DMigoto**: The foundation for Genshin Impact modding
 - **PyQt6**: GUI framework
