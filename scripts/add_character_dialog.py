@@ -12,7 +12,7 @@ from PyQt6.QtGui import QFont
 from pathlib import Path
 import re
 import shutil
-from scripts.slot_notice import new_master_block
+from scripts.slot_notice import new_master_ini
 
 try:
     from scripts import hash_lookup
@@ -655,35 +655,7 @@ class AddCharacterDialog(QDialog):
 
                 if not ini_path.exists():
 
-                    slot_block = new_master_block(char_name) + "\n"
-
-                    ini_content = (
-                        f"; Merged Mod:\n\n"
-                        f"namespace = {char_name}\\Master\n"
-                        f"; Constants ---------------------------\n\n"
-                        f"[Constants]\n"
-                        f"global persist $swapvar = 0\n"
-                        f"global $active\n"
-                        f"global $creditinfo = 0\n"
-                        f"global $shownslot = -1\n\n"
-                        f"{slot_block}"
-                        f"[KeySwap]\n"
-                        f"condition = $active == 1\n"
-                        f"key = ]\n"
-                        f"back = [\n"
-                        f"type = cycle\n"
-                        f"$swapvar = 0\n"
-                        f"$creditinfo = 0\n\n"
-                        f"[Present]\n"
-                        f"run = CommandListSlotNotice\n"
-                        f"post $active = 0\n"
-                        f"; Overrides ---------------------------\n\n"
-                        f"[TextureOverride{char_name}Position]\n"
-                        f"hash = {char_hashes[0]}\n"
-                        f"$active = 1\n"
-                    )
-
-                    ini_path.write_text(ini_content, encoding="utf-8")
+                    ini_path.write_text(new_master_ini(char_name, char_hashes[0]), encoding="utf-8")
                     ini_created = True
 
             

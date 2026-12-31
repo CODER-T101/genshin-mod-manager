@@ -38,6 +38,33 @@ def new_master_block(char_name):
             "endif\n\n" + "".join(notice_resource(name, 0)))
 
 
+def new_master_ini(char_name, pos_hash):
+    """Text of a fresh Master<char>.ini: slot 0 only, ] / [ cycle the slots, active while the hash draws."""
+    return (f"; Merged Mod:\n\n"
+            f"namespace = {char_name}\\Master\n"
+            f"; Constants ---------------------------\n\n"
+            f"[Constants]\n"
+            f"global persist $swapvar = 0\n"
+            f"global $active\n"
+            f"global $creditinfo = 0\n"
+            f"global $shownslot = -1\n\n"
+            f"{new_master_block(char_name)}\n"
+            f"[KeySwap]\n"
+            f"condition = $active == 1\n"
+            f"key = ]\n"
+            f"back = [\n"
+            f"type = cycle\n"
+            f"$swapvar = 0\n"
+            f"$creditinfo = 0\n\n"
+            f"[Present]\n"
+            f"run = CommandListSlotNotice\n"
+            f"post $active = 0\n"
+            f"; Overrides ---------------------------\n\n"
+            f"[TextureOverride{char_name}Position]\n"
+            f"hash = {pos_hash}\n"
+            f"$active = 1\n")
+
+
 def _name_from(lines, master_path):
     for i, line in enumerate(lines):
         m = NOTICE_SECTION_RE.match(line)

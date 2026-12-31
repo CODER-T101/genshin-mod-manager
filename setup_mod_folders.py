@@ -1,6 +1,7 @@
 import os
 import sys
 import json
+import re
 import subprocess
 from pathlib import Path
 from PyQt6.QtWidgets import (QApplication, QFileDialog, QMessageBox, 
@@ -31,7 +32,8 @@ CHARACTER_NAMES = [
 
 def _installer_characters():
     """The installer's own folder list (scripts/auto_mod_installer.py, DEST_CHARACTER_FOLDERS), so every
-    character the installer can route mods to gets a folder. Falls back to CHARACTER_NAMES above."""
+    character the installer can route mods to gets a folder, and removed characters don't come back.
+    Falls back to CHARACTER_NAMES above if the installer can't be read."""
     import ast, re
     try:
         src = (SCRIPT_DIR / "scripts" / "auto_mod_installer.py").read_text(encoding="utf-8")
@@ -39,10 +41,61 @@ def _installer_characters():
         names = ast.literal_eval(m.group(1)) if m else []
         names = [n for n in names if isinstance(n, str) and n.strip()]
         if names:
-            return sorted(set(names) | set(CHARACTER_NAMES))
+            return sorted(set(names))
     except Exception:
         pass
     return CHARACTER_NAMES
+
+
+def _installer_position_hashes():
+    """{folder name: position hash} from the installer's ALIASES and fetch_character_vb_hashes()."""
+    import ast
+    try:
+        tree = ast.parse((SCRIPT_DIR / "scripts" / "auto_mod_installer.py").read_text(encoding="utf-8"))
+    except (OSError, SyntaxError):
+        return {}
+    found = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
+                and node.targets[0].id in ("ALIASES", "vbpos_hashes"):
+            try:
+                found[node.targets[0].id] = ast.literal_eval(node.value)
+            except ValueError:
+                pass
+    hashes = {}
+    vb = found.get("vbpos_hashes", {})
+    for alias, folder in found.get("ALIASES", {}).items():
+        if isinstance(folder, str) and folder != "???" and vb.get(alias):
+            hashes.setdefault(folder.lower(), vb[alias][0])
+    return hashes
+
+
+def _create_masters(target_folder, names, log):
+    """Write Master<name>.ini into character folders that have no master and no mods yet."""
+    sys.path.insert(0, str(SCRIPT_DIR))
+    from scripts.slot_notice import new_master_ini
+    from scripts import master_ini
+    hashes = _installer_position_hashes()
+    folders = {}
+    for f in target_folder.iterdir():
+        if f.is_dir():
+            key = re.sub(r"^disabled[_\- ]?", "", f.name, flags=re.I).lower()
+            folders.setdefault(key, f)
+    made, no_hash = 0, []
+    for name in names:
+        folder = folders.get(name.lower())
+        if folder is None or master_ini.find_master(folder) or any(p.is_dir() for p in folder.iterdir()):
+            continue
+        pos = hashes.get(name.lower())
+        if not pos:
+            no_hash.append(name)
+            continue
+        (folder / f"Master{name}.ini").write_text(new_master_ini(name, pos), encoding="utf-8")
+        made += 1
+    if made:
+        log(f"✅ Created {made} master INI files")
+    if no_hash:
+        log(f"⚠️ No hash known for {', '.join(no_hash)}: use Add character to create their master INI")
 
 
 class SetupDialog(QDialog):
@@ -195,6 +248,8 @@ class SetupDialog(QDialog):
                 
                 self.log(f"✅ Created {len(missing_characters)} missing folders!")
             
+            _create_masters(target_folder, all_characters, self.log)
+
             # Save target folder as the skin mods folder
             self.log(f"\n💾 Setting skin mods folder to: {target_folder}")
             # Temporarily change mods_path to target_folder for saving
