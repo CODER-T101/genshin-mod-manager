@@ -469,22 +469,19 @@ DEST_CHARACTER_FOLDERS = [
     'heizou', 'hutao', 'illuga', 'jean',
     'kachina', 'kaeya', 'kaveh', 'kazuha',
     'keqing', 'kirara', 'klee', 'kujosara',
-    'kuki shinobu', 'lanyan', 'lauma', 'layla',
-    'lisa', 'lynette', 'mavuika', 'mika',
-    'mizuki', 'mona', 'mualani', 'nahida',
-    'nefer', 'neuvillette', 'ningguang', 'noelle',
-    'ororon', 'qiqi', 'raiden', 'razor',
-    'rosaria', 'sayu', 'sethos', 'skirk',
-    'sucrose', 'thoma', 'tighnari', 'varesa',
-    'xiangling', 'xianyun', 'xilonen', 'xingqiu',
-    'xinyan', 'yanfei', 'yaoyao', 'yelan',
-    'yunjin', 'zhongli', 'zibai'
+    'kuki shinobu', 'lanyan', 'layla', 'lisa',
+    'lynette', 'mavuika', 'mika', 'mizuki',
+    'mona', 'mualani', 'nahida', 'nefer',
+    'ningguang', 'noelle', 'ororon', 'prune',
+    'qiqi', 'raiden', 'razor', 'rosaria',
+    'sayu', 'sethos', 'skirk', 'sucrose',
+    'thoma', 'tighnari', 'varesa', 'xiangling',
+    'xianyun', 'xilonen', 'xingqiu', 'xinyan',
+    'yanfei', 'yaoyao', 'yelan', 'yunjin',
+    'zhongli', 'zibai'
 ]
 
 ALIASES = {
-
-
-
     "Albedo": "???", "Alhaitham": "???", "Aloy": "aloy", 'Aino': "aino", 'Dehya': "dehya",
     "Amber": "amber", "AmberCN": "amber", "AratakiItto": "arataki itto",
     "Arlecchino": "arlecchino", "AyakaSpringbloom": "ayaka",
@@ -517,7 +514,7 @@ ALIASES = {
     "Venti": "???", "Wanderer": "???", "Wriothesley": "???",
     "Xiangling": "xiangling", "Xianyun": "xianyun", "Xiao": "???", "Nefer": "nefer",
     "Xilonen": "xilonen", "Xingqiu": "xingqiu", "XingqiuBamboo": "xingqiu",
-    "Xinyan": "xinyan", "YaeMiko": "???", "Yanfei": "yanfei", "YaoYao": "yaoyao", "lauma": "Lauma",
+    "Xinyan": "xinyan", "YaeMiko": "???", "Yanfei": "yanfei", "YaoYao": "yaoyao", 
     "Yelan": "yelan", "TranquilBanquet": "yelan", "Yoimiya": "???", "YunJin": "yunjin", "Zhongli": "zhongli",
     "Neuvillett": "neuvillette",
     "Aino": "aino",
@@ -527,7 +524,8 @@ ALIASES = {
     "Varesa": "varesa",
     "Escoffier": "escoffier",
     "Zibai": "zibai",
-    "Anastasya": "anastasya"
+    "Anastasya": "anastasya",
+    "Prune": "prune",
 }
 
 def normalize(name: str):
@@ -540,22 +538,6 @@ NORMALIZED_MAP = {normalize(name): name for name in DEST_CHARACTER_FOLDERS}
 def fetch_character_vb_hashes():
     """Fetch character VB hash mappings"""
     vbpos_hashes = {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         "Aino": ["d94c8962", "e1ae6ddb"],
         "Albedo": ["df65bb00"],
         "Alhaitham": ["3ef08385"],
@@ -668,25 +650,54 @@ def fetch_character_vb_hashes():
         "YunJin": ["221f052e"],
         "Zhongli": ["a75ba32e"],
         "Qiqi": ["cad5bebb"],
-        "Lauma": ["89e96109"],
         "Lanyan": ["e9049ebd"],
         "Neuvillett": ["cad3a022"],
         "Illuga": ["f6b6a8bc"],
         "Skirk": ["1d025d3b"],
         "Escoffier": ["08361b1d", "13433454", "1569d000"],
         "Zibai": ["4a9f2849"],
-        "Anastasya": ["9cb0acd9", "8efab0cf", "f92066c1", "dabb7097"]
+        "Anastasya": ["9cb0acd9", "8efab0cf", "f92066c1", "dabb7097"],
+        "Prune": ["8403f01e", "7c3a5e47", "e942ba6e"],
     }
     return vbpos_hashes
 
 def backup_mod_folder(folder):
-    """Copy a mod folder to DISABLED_<name> beside it (3DMigoto ignores DISABLED folders), replacing an older
-    backup of the same mod. Returns the backup path."""
-    folder = os.path.normpath(folder)
-    backup = os.path.join(os.path.dirname(folder), f"DISABLED_{os.path.basename(folder)}")
-    if os.path.exists(backup):
-        shutil.rmtree(backup)
-    shutil.copytree(folder, backup)
+    """Copy a mod folder into the manager's /backups folder, in the same format as Create Backup,
+    so it shows up under Restore a Backup. Returns the backup path."""
+    import json
+    from datetime import datetime
+
+    folder = os.path.abspath(folder)
+    name = os.path.basename(folder)
+    app_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # this file lives in scripts/
+    backups_dir = os.path.join(app_dir, "backups")
+    os.makedirs(backups_dir, exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    backup_name = f"backup_{name}_{timestamp}"
+    counter = 2
+    while os.path.exists(os.path.join(backups_dir, backup_name)):
+        backup_name = f"backup_{name}_{timestamp}_{counter}"
+        counter += 1
+    backup = os.path.join(backups_dir, backup_name)
+
+    try:
+        shutil.copytree(folder, backup)
+        metadata = {
+            "backup_name": backup_name,
+            "backup_type": "Mod",
+            "origin": "Auto - before update",
+            "source_name": name,
+            "source_path": folder,
+            "parent_path": os.path.dirname(folder),
+            "timestamp": timestamp,
+            "created": datetime.now().isoformat(),
+        }
+        with open(backup + "_metadata.json", "w", encoding="utf-8") as f:
+            json.dump(metadata, f, indent=4)
+    except Exception:
+        shutil.rmtree(backup, ignore_errors=True)  # don't leave a half-made backup in the restore list
+        raise
     return backup
 
 def create_backup(file_path):

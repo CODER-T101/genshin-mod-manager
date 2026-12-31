@@ -139,9 +139,7 @@ class INIKeyEditor(QMainWindow):
         root_folder = self.folder_path
         
         for folder, dirs, files in os.walk(root_folder):
-            if "disabled" in os.path.basename(folder).lower():
-                dirs[:] = []                 # also skip everything inside a disabled folder
-                continue
+            # Prune disabled SUBfolders only: the folder you opened is read even if it is disabled itself
             dirs[:] = [d for d in dirs if "disabled" not in d.lower()]
             
             for file in files:

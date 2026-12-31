@@ -99,6 +99,12 @@ pip install -r requirements.txt
 2. Click **Skin Mods Folder** (top-right) to choose your skin mods folder (your 3DMigoto folder, its `Mods` folder or `Mods\skin mods`; the character folders go in `Mods\skin mods`)
    - Example: `D:\Games\3dmigoto - Genshin Impact\Mods\skin mods`
 3. Run **Setup Folders** to create character folders if needed
+   - Tick **Download character portraits** if you want card pictures. They are fan-shared game art and are downloaded to your PC; the manager doesn't include them. Without them, cards show the character's initial.
+
+### Changing a Card Image
+- Right-click any character or mod card and choose **Change card image…**, then pick a PNG, JPG or WEBP.
+- Or put a picture named `preview.png` (or `.jpg`) in that folder yourself.
+- To go back, right-click the card and choose **Remove custom card image**.
 
 ### Installing Mods
 1. **Drag & Drop**: Simply drag ZIP files or mod folders into the GUI
@@ -162,10 +168,9 @@ genshin-mod-manager/
 ├── themes/                     # Theme management
 │   └── shared_theme_manager.py
 │
-├── Thumbnails/                 # Character images
-│   ├── characters..py
-│   ├── img.py
-│   └── genshin_characters/     # Character PNG files
+├── Thumbnails/                 # Card image helpers (no images are shipped)
+│   ├── characters..py          # Optional portrait downloader, used by Set up folders
+│   └── img.py                  # Copies downloaded portraits into the character folders
 │
 ├── backups/                    # Mod backups (created on first use)
 └── mods/                       # Temporary mod storage

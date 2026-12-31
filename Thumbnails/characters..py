@@ -106,10 +106,9 @@ character_images = {
   "lanyan": "https://tiermaker.com/images/template_images/2022/15639832/genshin-impact-characters-version-36-tier-list-maker-15639832/zzzzz-173298606595-lanyan.png",
 }
 
-def download_character_images(character_dict, output_folder="genshin_characters"):
+def download_character_images(character_dict, output_folder=Path(__file__).resolve().parent / "genshin_characters"):
     """Download all character images to a folder"""
     
-    # Create output folder
     output_path = Path(output_folder)
     output_path.mkdir(exist_ok=True)
     
@@ -119,8 +118,10 @@ def download_character_images(character_dict, output_folder="genshin_characters"
     failed = []
     
     for char_name, url in character_dict.items():
+        if (output_path / f"{char_name}.png").exists():
+            success_count += 1
+            continue
         try:
-            # Download image
             response = requests.get(url, timeout=10)
             response.raise_for_status()
             

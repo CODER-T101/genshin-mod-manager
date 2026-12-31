@@ -157,7 +157,7 @@ from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QH
                              QMessageBox, QInputDialog, QTextEdit, QSplitter, QGroupBox,
                              QScrollArea, QGridLayout, QFrame, QLineEdit,
                              QGraphicsOpacityEffect, QDialog, QSplashScreen, QTabWidget, QCheckBox,
-                             QTreeWidget, QTreeWidgetItem)
+                             QTreeWidget, QTreeWidgetItem, QTextBrowser)
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QPropertyAnimation, QEasingCurve, QTimer, QPoint
 from PyQt6.QtGui import QFont, QColor, QDragEnterEvent, QDropEvent, QPainter, QFontDatabase
 from PyQt6.QtCore import QEvent
@@ -1717,7 +1717,8 @@ class FolderCard(QFrame):
     def setup_ui(self):
         self.setFixedSize(self.CARD_W, self.CARD_H)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip(self.folder_name + ("  (disabled)" if self.disabled_mod else ""))
+        self.setToolTip(self.folder_name + ("  (disabled)" if self.disabled_mod else "")
+                        + "\nRight-click to change the card image")
         self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
         self.setMouseTracking(True)
         if not self.lazy_load:
@@ -2445,8 +2446,6 @@ class TutorialDialog(QDialog):
                     "🎯 <b>Bulk Install:</b> Drag multiple files at once!<br><br>"
                     "The manager will:<br>"
                     "✓ Extract archives automatically<br>"
-                    "✓ Organize everything for you<br>"
-                    "✓ Open Key Editor for keybinds<br><br>"
                     "<i>Supported: ZIP, RAR, 7z, and folders</i>"
                     "</center>"
                 )
@@ -3057,212 +3056,69 @@ class ModManagerWindow(QMainWindow):
 
     def show_script_guide(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle("📚 Script Guide - Complete Reference")
-        dialog.setMinimumSize(700, 600)
-        
+        dialog.setWindowTitle("Script Guide")
+        dialog.resize(640, 520)
+
         layout = QVBoxLayout(dialog)
-        layout.setSpacing(15)
+        layout.setSpacing(12)
         layout.setContentsMargins(20, 20, 20, 20)
-        
-        # Title
-        title = QLabel("🎮 Gamer Mod Manager - Script Guide")
+
+        title = QLabel("What do you want to do?")
         title.setStyleSheet("font-size: 16pt; font-weight: bold;")
-        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
-        
-        # Scrollable content
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        
-        content = QWidget()
-        content_layout = QVBoxLayout(content)
-        content_layout.setSpacing(10)
-        
-        guide_text = QTextEdit()
-        guide_text.setReadOnly(True)
-        guide_text.setHtml("""
-        <h2>📁 Parent Folder Scripts</h2>
-        <p><i>These scripts work on the entire character folder</i></p>
 
-        <h3>🎰 Randomizer Toggle</h3>
-        <p>
-            <b>Enable Randomizer:</b> Enables all character folders and randomizes active mod for each character.
-        </p>
-        <p>
-            <b>What it does when ON:</b>
-        </p>
-        <ul>
-            <li>✅ Removes 'DISABLED' prefix from ALL character folders</li>
-            <li>💾 Creates backup of each Master INI (never overwrites existing backups)</li>
-            <li>🎲 Randomly selects one mod per character</li>
-            <li>📝 Updates $swapvar in Master INI to selected mod priority</li>
-            <li>🔒 Disables all non-selected mod folders (adds DISABLED prefix)</li>
-        </ul>
-        <p>
-            <b>Restore (Toggle OFF):</b> Restores all characters to pre-randomizer state.
-        </p>
-        <p>
-            <b>What it does when OFF:</b>
-        </p>
-        <ul>
-            <li>♻️ Restores Master INIs from backup files</li>
-            <li>🔓 Re-enables ALL mod folders (removes DISABLED prefix)</li>
-            <li>🗑️ Deletes backup files after successful restore</li>
-            <li>⚠️ Processes ALL character folders (even disabled ones)</li>
-        </ul>
-        <p>
-            <b>Important Notes:</b>
-        </p>
-        <ul>
-            <li>⚡ Fast operation - completes in seconds</li>
-            <li>💾 Backups are preserved if you run randomizer multiple times</li>
-            <li>🔄 Can be run multiple times to re-randomize</li>
-            <li>🎯 Works with 'Enable Specific Mods' - character folder states preserved</li>
-            <li>⚠️ Cannot be killed mid-operation (prevents corruption)</li>
-        </ul>
-        <p>
-            <b>Use Cases:</b>
-        </p>
-        <ul>
-            <li>🎲 Quick randomization for variety</li>
-            <li>🔀 Testing different mod combinations</li>
-            <li>🎮 "Surprise me" gameplay experience</li>
-            <li>⏪ Easy revert to original setup</li>
-        </ul>
+        # (tab name, [(icon, action, what happens, warning)], tip)
+        pages = [
+            ("🎲 Mix it up", [
+                ("🎰", "Randomizer on", "Enables every character and picks one random mod for each. Run it again to reshuffle.",
+                 "Let it finish. Don't force-close it."),
+                ("⏪", "Randomizer off", "Restores your original INI files and turns all mods back on.", ""),
+                ("✅", "Enable Specific Mods", "Keeps only the characters you type, like <b>mavuika, hu tao</b>.",
+                 "Typing <b>All</b> disables everything."),
+                ("🔓", "Enable All", "Turns every disabled mod back on.", ""),
+            ], "Separate names with spaces or commas. Use commas if a name has two words."),
+            ("🔧 Tune a mod", [
+                ("🔑", "Key Editor", "Change a mod's keybinds visually.", ""),
+                ("🔄", "Change Priority", "Move a mod to a different number.", ""),
+                ("🔍", "Find Priority", "Look up a number, or enter <b>0</b> to list all.", ""),
+                ("📝", "Open INI", "Edit the master INI in your text editor.", ""),
+                ("🗑️", "Delete Mod", "Removes a mod. Enter <b>1,5,9</b> to remove several.",
+                 "Can't be undone. Back up first."),
+            ], "Select a mod first, then pick an action."),
+            ("🩹 Fix problems", [
+                ("🔬", "Leak Check", "Scans INI files for memory leaks and syntax errors.", ""),
+                ("🎯", "Texture Fixer", "Repairs face and reflection textures, for one mod or all of a character's.", ""),
+                ("🔧", "ORFIX / NNFIX", "Applies the fix to the selected mod.", ""),
+            ], "Not sure what's wrong? Start with Leak Check. Both fixers back up automatically."),
+            ("💾 Manage", [
+                ("➕", "Add Character", "Sets up a new character.", ""),
+                ("➖", "Delete Character", "Removes a character from the mod system.",
+                 "Deletes all their mods. Can't be undone."),
+                ("📦", "Create Backup", "Saves a mod or character folder to <b>/backups</b>.", ""),
+                ("♻️", "Restore Backup", "Brings back an earlier copy.", "Overwrites current files."),
+                ("🖼️", "Card image", "Right-click any character or mod card and choose <b>Change card image…</b>. "
+                 "Or put a picture named <b>preview.png</b> (or .jpg) in that folder yourself.", ""),
+            ], "Drag a ZIP file onto the window to install it."),
+        ]
 
-        <h3>✅ Enable Specific Mods</h3>
-        <p>
-            Disable all mods except for specific characters.
-        </p>
-        <p>
-            <b>How it works:</b>
-        </p>
-        <ul>
-            <li>Enter character names → Those mods stay <b>enabled</b> All other mods → Get <b>disabled</b></li>
-            <li>Enter <b>"All"</b> → Disables everything</li>
-        </ul>
-        <p>
-            <b>Input format:</b> Character names separated by spaces or commas
-            (use commas for two-word names: <i>hu tao, arataki itto</i>)
-        </p>
-        <pre>
-        mavuika citlali xilonen bennett
-        </pre>
+        tabs = QTabWidget()
+        for name, actions, tip in pages:
+            rows = ""
+            for icon, action, text, warning in actions:
+                if warning:
+                    text += f"<br><span style='color:#e0903a;'>⚠️ {warning}</span>"
+                rows += (f"<tr><td width='40' style='font-size:18pt;'>{icon}</td>"
+                         f"<td><b>{action}</b><br>{text}</td></tr>")
+            page = QTextBrowser()
+            page.setHtml(f"<table width='100%' cellpadding='8'>{rows}</table>"
+                         f"<p>💡 <i>{tip}</i></p>")
+            tabs.addTab(page, name)
+        layout.addWidget(tabs)
 
-        <h3>✅ Enable All</h3>
-        <p>
-            Restore all previously disabled mods.
-        </p>
-        <hr>
+        close = QPushButton("Got it")
+        close.clicked.connect(dialog.accept)
+        layout.addWidget(close, alignment=Qt.AlignmentFlag.AlignRight)
 
-        <h2>🎮 Mod Scripts</h2>
-        <p><i>Select a mod first, then use these scripts</i></p>
-
-        <h3>🔍 Find Priority</h3>
-        <ul>
-            <li><b>What it does:</b> Searches for specific priority numbers in MOD files</li>
-            <li><b>Usage:</b> Enter priority number or "0" to list all</li>
-        </ul>
-
-        <h3>🗑️ Delete Mod</h3>
-        <ul>
-            <li><b>What it does:</b> Completely removes a mod and updates INI files</li>
-            <li><b>Bulk mode:</b> Enter "1,5,9" to delete multiple priorities</li>
-            <li><b>Warning:</b> Cannot be undone - create backups first!</li>
-        </ul>
-
-        <h3>🔄 Change Priority</h3>
-        <ul>
-            <li><b>What it does:</b> Changes priority of MOD</li>
-        </ul>
-
-        <h3>🔧 Apply Fix (ORFIX/NNFIX)</h3>
-        <ul>
-            <li><b>ORFIX:</b> Apply ORFIX</li>
-            <li><b>Safety:</b> Automatically creates backup before applying</li>
-        </ul>
-
-        <h3>🎯 Apply Texture Fixer</h3>
-        <ul>
-            <li><b>What it does:</b> Intelligently fixes texture slot assignments</li>
-            <li><b>Fixes:</b> FaceHeadDiffuse, Reflection textures</li>
-            <li><b>Smart:</b> Only modifies files that actually need fixing</li>
-            <li><b>Safety:</b> Creates backup automatically</li>
-            <li><b>Scope:</b> Can fix one mod or all mods in character folder</li>
-        </ul>
-
-        <h3>🔬 Leak Check</h3>
-        <ul>
-            <li><b>What it does:</b> Scans INI files for common issues</li>
-            <li><b>Detects:</b> Memory leaks, syntax errors, malformed sections</li>
-        </ul>
-
-        <h3>🔑 Key Editor</h3>
-        <ul>
-            <li><b>What it does:</b> Visual editor for MODs keybinds</li>
-        </ul>
-
-        <h3>📝 Open INI</h3>
-        <ul>
-            <li><b>What it does:</b> Opens master INI in your text editor</li>
-        </ul>
-
-        <hr>
-
-        <h2>🎮 Character Management</h2>
-
-        <h3>➕ Add New Character</h3>
-        <ul>
-            <li><b>What it does:</b> Sets up a new character in mod system</li>
-        </ul>
-
-        <h3>➖ Delete Character</h3>
-        <ul>
-            <li><b>What it does:</b> Removes character from mod system</li>
-            <li><b>Warning:</b> Deletes all mods for that character</li>
-            <li><b>Backup first!</b> This cannot be undone</li>
-        </ul>
-
-        <hr>
-
-        <h2>💾 Backup System</h2>
-
-        <h3>📦 Create Backup</h3>
-        <ul>
-            <li><b>What it backs up:</b> Selected mod or entire character folder</li>
-            <li><b>Storage:</b> Saved in /backups folder with timestamp</li>
-            <li><b>Best practice:</b> Backup before major changes</li>
-        </ul>
-
-        <h3>♻ Restore Backup</h3>
-        <ul>
-            <li><b>What it does:</b> Restores from previous backup</li>
-            <li><b>Smart restore:</b> Automatically finds correct location</li>
-            <li><b>Warning:</b> Overwrites current files</li>
-        </ul>
-
-        <hr>
-
-        <h2>🚀 Pro Tips</h2>
-        <ul>
-            <li>✨ <b>Drag & Drop:</b> Drop ZIP files anywhere to auto-install</li>
-            <li>💾 <b>Always Backup:</b> Scripts auto-backup, but manual backups are good too</li>
-            <li>🎨 <b>Themes:</b> Try different themes for better visibility</li>
-            <li>🎲 <b>Randomizer:</b> Use for quick variety, easily revert with toggle</li>
-        </ul>
-        """)
-        
-        content_layout.addWidget(guide_text)
-        scroll.setWidget(content)
-        layout.addWidget(scroll)
-        
-        # Close button
-        close_btn = QPushButton("Got it! 🎮")
-        close_btn.setFixedHeight(40)
-        close_btn.clicked.connect(dialog.accept)
-        layout.addWidget(close_btn)
-        
         dialog.exec()
 
     def run_setup_script(self):
@@ -4018,11 +3874,16 @@ class ModManagerWindow(QMainWindow):
         self._reflow_cards(force=True)
 
     def _show_card_menu(self, card, pos):
-        if card.is_mod:
-            return
         from PyQt6.QtWidgets import QMenu
         from scripts import character_hash_info
         menu = QMenu(self)
+        menu.addAction("🖼️ Change card image…").triggered.connect(lambda: self._change_card_image(card))
+        if self._card_preview_files(card):
+            menu.addAction("Remove custom card image").triggered.connect(lambda: self._remove_card_image(card))
+        if card.is_mod:
+            menu.exec(pos)
+            return
+        menu.addSeparator()
         pos_hash = character_hash_info.master_position(card.folder_path)
         if pos_hash:
             menu.addAction(f"Copy position hash {pos_hash}").triggered.connect(
@@ -4044,6 +3905,47 @@ class ModManagerWindow(QMainWindow):
         menu.addAction("Use the built-in info").triggered.connect(
             lambda: self._set_card_category(card, clear=True))
         menu.exec(pos)
+
+    @staticmethod
+    def _card_preview_files(card):
+        try:
+            return [f for f in Path(card.folder_path).iterdir()
+                    if f.is_file() and f.stem.lower() == "preview" and f.suffix.lower() in _IMAGE_EXTS]
+        except OSError:
+            return []
+
+    def _refresh_card_image(self, card):
+        card._fallback = None
+        card.thumbnail_pixmap = card._load_thumbnail()
+        card.update()
+
+    def _change_card_image(self, card):
+        src, _ = QFileDialog.getOpenFileName(self, f"Card image for {card.display_name}", "",
+                                             "Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)")
+        if not src:
+            return
+        dest = Path(card.folder_path) / f"preview{Path(src).suffix.lower()}"
+        try:
+            for old in self._card_preview_files(card):
+                if old.resolve() != Path(src).resolve():
+                    old.unlink()
+            if Path(src).resolve() != dest.resolve():
+                shutil.copy2(src, dest)
+        except OSError as e:
+            QMessageBox.warning(self, "Couldn't change the image", str(e))
+            return
+        self._refresh_card_image(card)
+        self._set_status(f"Card image set for {card.display_name}")
+
+    def _remove_card_image(self, card):
+        try:
+            for f in self._card_preview_files(card):
+                f.unlink()
+        except OSError as e:
+            QMessageBox.warning(self, "Couldn't remove the image", str(e))
+            return
+        self._refresh_card_image(card)
+        self._set_status(f"Custom card image removed for {card.display_name}")
 
     def _copy_hash(self, h):
         QApplication.clipboard().setText(h)
@@ -4983,9 +4885,8 @@ class ModManagerWindow(QMainWindow):
                 card = FolderCard(folder.name, str(folder), is_mod=not is_parent, 
                                 theme=current_theme, lazy_load=True)
                 card.clicked.connect(self.on_card_clicked)
-                if is_parent:
-                    card.context_requested.connect(self._show_card_menu)
-                else:
+                card.context_requested.connect(self._show_card_menu)
+                if not is_parent:
                     card.toggle_requested.connect(self._toggle_mod)
                 self.cards_layout.addWidget(card, row, col)
                 self.all_folder_cards.append(card)
@@ -7663,17 +7564,17 @@ class ModManagerWindow(QMainWindow):
             "Setup Required - Skin Mods Folder",
             "Welcome to Gamer Mod Manager!\n\n"
             "You haven't chosen your skin mods folder yet.\n\n"
-            "WHAT YOU NEED TO DO:\n"
-            "1. Click OK to open the folder browser.\n"
-            "2. Pick your 3DMigoto folder, its 'Mods' folder, or 'Mods\\skin mods' - any of them works.\n"
-            "3. Click Select Folder.\n\n"
-            "The character folders go in Mods\\skin mods; it's created if it isn't there yet.",
+            "Click OK to open Set up folders. There, choose where your mods live\n"
+            "and create your character folders.",
             QMessageBox.StandardButton.Ok
             | QMessageBox.StandardButton.Cancel
         )
 
         if reply == QMessageBox.StandardButton.Ok:
-            self.open_settings()
+            if (BASE_DIR / "setup_mod_folders.py").exists():
+                self.run_setup_script()  # picks the location and creates the character folders
+            else:
+                self.open_settings()     # fallback: only chooses / creates 'skin mods'
         
     def closeEvent(self, event):
         # 1. Warn if scripts running

@@ -20,3 +20,7 @@ scripts/auto_mod_installerOG.py
 mods/*
 !mods/.gitkeep
 !backups/.gitkeep
+
+# --- game art: downloaded on the user's PC, never shipped ---
+Thumbnails/genshin_characters/
+Thumbnails/*.zip

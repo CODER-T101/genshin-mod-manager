@@ -11,6 +11,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont
 from pathlib import Path
 import re
+import sys
 import shutil  # Still needed for rmtree (folder deletion)
 
 
@@ -226,8 +227,13 @@ class RemoveCharacterDialog(QDialog):
                 content = f.read()
 
             # ---- Execute in isolated namespace ----
-            sandbox = {}
-            exec(compile(content, str(self.installer_path), "exec"), {}, sandbox)
+            # The installer imports helpers that sit next to it in the scripts folder
+            scripts_dir = str(self.installer_path.parent)
+            if scripts_dir not in sys.path:
+                sys.path.insert(0, scripts_dir)
+
+            sandbox = {"__name__": "installer_data", "__file__": str(self.installer_path)}
+            exec(compile(content, str(self.installer_path), "exec"), sandbox)
 
             DEST_CHARACTER_FOLDERS = sandbox.get("DEST_CHARACTER_FOLDERS")
             ALIASES = sandbox.get("ALIASES")

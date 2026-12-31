@@ -5,13 +5,14 @@ import subprocess
 from pathlib import Path
 from PyQt6.QtWidgets import (QApplication, QFileDialog, QMessageBox, 
                              QDialog, QVBoxLayout, QLabel, QPushButton, 
-                             QProgressBar, QTextEdit)
+                             QProgressBar, QTextEdit, QCheckBox)
 from PyQt6.QtCore import Qt
 
 # Dynamic paths
 SCRIPT_DIR = Path(__file__).resolve().parent
 THUMBNAILS_DIR = SCRIPT_DIR / "Thumbnails"
 IMG_SCRIPT = THUMBNAILS_DIR / "img.py"
+DOWNLOAD_SCRIPT = THUMBNAILS_DIR / "characters..py"
 CONFIG_FILE = SCRIPT_DIR / "config.json"
 
 # Character names
@@ -86,6 +87,14 @@ class SetupDialog(QDialog):
         self.log_text.setStyleSheet("background-color: #1a1a1a; color: #00ff00; font-family: monospace;")
         layout.addWidget(self.log_text)
         
+        self.download_box = QCheckBox("Download character portraits from the internet (optional)")
+        self.download_box.setToolTip("The portraits are fan-shared game art from tiermaker.com. They are not included "
+                                     "with the manager; this downloads them to your PC only.\n"
+                                     "Without them, cards show the character's initial. You can set any card's "
+                                     "picture later: right-click it and choose Change card image.")
+        self.download_box.setVisible(DOWNLOAD_SCRIPT.exists())
+        layout.addWidget(self.download_box)
+
         # Create button
         self.create_btn = QPushButton("✨ Create Folders & Set Skin Mods Folder")
         self.create_btn.clicked.connect(self.create_folders)
@@ -204,6 +213,18 @@ class SetupDialog(QDialog):
                 self.log(f"✅ Skin mods folder set!")
             self.mods_path = original_path  # Restore original path
             
+            if self.download_box.isChecked() and DOWNLOAD_SCRIPT.exists():
+                self.log("\n⬇️ Downloading character portraits...")
+                env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+                proc = subprocess.Popen([sys.executable, "-u", str(DOWNLOAD_SCRIPT)], cwd=str(THUMBNAILS_DIR),
+                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                        encoding="utf-8", errors="replace", env=env,
+                                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                for line in proc.stdout:
+                    self.log(f"  {line.rstrip()}")
+                if proc.wait() != 0:
+                    self.log("⚠️ Some portraits could not be downloaded. Those cards show the initial instead.")
+
             # Run img.py if it exists
             if IMG_SCRIPT.exists():
                 self.log(f"\n🖼️ Running image copy script...")
@@ -231,6 +252,8 @@ class SetupDialog(QDialog):
             self.log("="*50)
             self.log(f"📁 Character folders ready in: {target_folder}")
             self.log(f"🎮 Skin mods folder set to: {target_folder}")
+            self.log("\nTo change a card's picture: right-click the card in the Mod Manager and choose "
+                     "Change card image, or put a preview.png in that folder.")
             self.log("\nYou can now close this window and use the Mod Manager!")
             
             QMessageBox.information(self, "Setup Complete!", 

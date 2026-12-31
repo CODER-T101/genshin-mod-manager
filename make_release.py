@@ -4,7 +4,7 @@ import zipfile, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SKIP_DIRS = {"backups", "__pycache__", ".git", ".github", "mods", "Standalone Scripts", "weapons_feature_backup"}
+SKIP_DIRS = {"genshin_characters", "backups", "__pycache__", ".git", ".github", "mods", "Standalone Scripts", "weapons_feature_backup"}
 SKIP_NAMES = {"config.json", "backup_config.json", "theme_config.json", "auto_installer_config.json",
               "backup manager.txt", "Manager_GUI_no_comments.py", "Leak_Check_no_comments.py",
               "auto_mod_installerOG.py", "randomizer_debug.log", "CODER-T101.txt",
@@ -20,7 +20,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         if not p.is_file() or set(rel.parts[:-1]) & SKIP_DIRS: continue
         if any(part.startswith(".restore_") for part in rel.parts): continue   # half-finished restore staging
         if p.name in SKIP_NAMES or p.suffix.lower() in SKIP_SUFFIX: continue
-        if p.suffix.lower() in {".png"} and p.parent == ROOT: continue      # stray root screenshots
+        if p.suffix.lower() in {".png"} and p.parent == ROOT: continue
+        if p.suffix.lower() == ".zip" and p.parent.name == "Thumbnails": continue      # stray root screenshots
         z.write(p, Path("GamerModManager") / rel); n += 1
     z.writestr("GamerModManager/config.json", DEFAULT_CONFIG)               # fresh config: no personal paths
     z.writestr("GamerModManager/mods/.keep", "")
