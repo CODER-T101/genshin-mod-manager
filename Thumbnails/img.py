@@ -6,6 +6,9 @@ import sys
 source_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "genshin_characters")
 dest_root = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
 print(f"destination: {dest_root}")
+if not os.path.isdir(source_folder):
+    print("No genshin_characters folder, nothing to copy.")
+    sys.exit(0)
 
 image_extensions = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
 

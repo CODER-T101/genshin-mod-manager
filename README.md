@@ -15,7 +15,7 @@ A feature-rich, GUI-based mod manager for Genshin Impact using 3DMigoto. Simplif
 - Smart INI merging with priority management
 
 ### 📁 Visual Folder Browser
-- Grid-based card layout with character thumbnails
+- Grid-based card layout; cards without a picture show an element emblem
 - Depth-based navigation (Parent → Character → Mod)
 - Search functionality for quick filtering
 - Real-time folder updates
@@ -97,9 +97,9 @@ pip install -r requirements.txt
 2. On the first run, click **OK** to open **Set up folders**. Later you can open it from **Scripts › Tools › Set up folders**
 3. Select your 3DMigoto `Mods` folder (or `Mods\skin mods`) and click **Create Folders & Set Skin Mods Folder**. The character folders go in `Mods\skin mods`
    - Example: `D:\Games\3dmigoto - Genshin Impact\Mods\skin mods`
-   - Tick **Download character portraits** if you want card pictures. They are fan-shared game art and are downloaded to your PC; the manager doesn't include them. Without them, cards show the character's initial.
 
 ### Changing a Card Image
+Character cards without a picture show an emblem in the character's element colour. To use a picture:
 - Right-click any character or mod card and choose **Change card image…**, then pick a PNG, JPG or WEBP.
 - Or put a picture named `preview.png` (or `.jpg`) in that folder yourself.
 - To go back, right-click the card and choose **Remove custom card image**.
@@ -166,9 +166,8 @@ genshin-mod-manager/
 ├── themes/                     # Theme management
 │   └── shared_theme_manager.py
 │
-├── Thumbnails/                 # Card image helpers (no images are shipped)
-│   ├── characters..py          # Optional portrait downloader, used by Set up folders
-│   └── img.py                  # Copies downloaded portraits into the character folders
+├── Thumbnails/                 # Card image helper (no images are shipped)
+│   └── img.py                  # Copies your own portraits from Thumbnails/genshin_characters into the character folders
 │
 ├── backups/                    # Mod backups (created on first use)
 └── mods/                       # Temporary mod storage

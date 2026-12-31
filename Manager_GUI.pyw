@@ -1509,6 +1509,93 @@ def _card_thumbnail(folder, w, h, cover):
     return None
 
 
+def _element_path(element, cx, cy, r):
+    from PyQt6.QtGui import QPainterPath
+    from PyQt6.QtCore import QPointF, QRectF
+    import math
+    path = QPainterPath()
+    if element == "Pyro":
+        path.moveTo(cx, cy - r)
+        path.cubicTo(cx + r * 0.95, cy - r * 0.1, cx + r * 0.8, cy + r, cx, cy + r)
+        path.cubicTo(cx - r * 0.8, cy + r, cx - r * 0.95, cy - r * 0.1, cx, cy - r)
+        path.moveTo(cx, cy - r * 0.15)
+        path.cubicTo(cx + r * 0.45, cy + r * 0.3, cx + r * 0.35, cy + r * 0.8, cx, cy + r * 0.8)
+        path.cubicTo(cx - r * 0.35, cy + r * 0.8, cx - r * 0.45, cy + r * 0.3, cx, cy - r * 0.15)
+    elif element == "Hydro":
+        path.moveTo(cx, cy - r)
+        path.cubicTo(cx + r * 0.2, cy - r * 0.55, cx + r * 0.75, cy - r * 0.05, cx + r * 0.75, cy + r * 0.3)
+        path.arcTo(QRectF(cx - r * 0.75, cy - r * 0.45, r * 1.5, r * 1.5), 0, -180)
+        path.cubicTo(cx - r * 0.75, cy - r * 0.05, cx - r * 0.2, cy - r * 0.55, cx, cy - r)
+    elif element == "Electro":
+        pts = [(0.15, -1), (-0.55, 0.1), (-0.05, 0.1), (-0.2, 1), (0.55, -0.15), (0.05, -0.15)]
+        path.moveTo(cx + pts[0][0] * r, cy + pts[0][1] * r)
+        for x, y in pts[1:]:
+            path.lineTo(cx + x * r, cy + y * r)
+        path.closeSubpath()
+    elif element == "Dendro":
+        path.moveTo(cx - r * 0.75, cy + r * 0.75)
+        path.cubicTo(cx - r * 0.9, cy - r * 0.4, cx - r * 0.1, cy - r * 0.95, cx + r * 0.8, cy - r * 0.8)
+        path.cubicTo(cx + r * 0.95, cy + r * 0.1, cx + r * 0.4, cy + r * 0.9, cx - r * 0.75, cy + r * 0.75)
+        path.moveTo(cx - r * 0.75, cy + r * 0.75)
+        path.lineTo(cx + r * 0.5, cy - r * 0.5)
+    elif element == "Cryo":
+        for k in range(6):
+            a = math.pi / 3 * k + math.pi / 2
+            ex, ey = cx + math.cos(a) * r, cy - math.sin(a) * r
+            path.moveTo(cx, cy)
+            path.lineTo(ex, ey)
+            for s in (-1, 1):
+                bx, by = cx + math.cos(a) * r * 0.6, cy - math.sin(a) * r * 0.6
+                path.moveTo(bx, by)
+                path.lineTo(bx + math.cos(a + s * 0.7) * r * 0.3, by - math.sin(a + s * 0.7) * r * 0.3)
+    elif element == "Anemo":
+        for k in range(3):
+            a0 = 120 * k
+            rect = QRectF(cx - r * 0.55, cy - r * 0.55, r * 1.1, r * 1.1)
+            path.arcMoveTo(rect, a0)
+            path.arcTo(rect, a0, 70)
+            outer = QRectF(cx - r, cy - r, r * 2, r * 2)
+            path.arcMoveTo(outer, a0 + 40)
+            path.arcTo(outer, a0 + 40, 75)
+    elif element == "Geo":
+        for k in range(6):
+            a = math.pi / 3 * k + math.pi / 6
+            pt = QPointF(cx + math.cos(a) * r, cy + math.sin(a) * r)
+            path.moveTo(pt) if k == 0 else path.lineTo(pt)
+        path.closeSubpath()
+        path.moveTo(cx, cy - r * 0.5)
+        path.lineTo(cx + r * 0.45, cy)
+        path.lineTo(cx, cy + r * 0.5)
+        path.lineTo(cx - r * 0.45, cy)
+        path.closeSubpath()
+    else:
+        for k in range(8):
+            a = math.pi / 4 * k - math.pi / 2
+            rr = r if k % 2 == 0 else r * 0.32
+            pt = QPointF(cx + math.cos(a) * rr, cy + math.sin(a) * rr)
+            path.moveTo(pt) if k == 0 else path.lineTo(pt)
+        path.closeSubpath()
+    return path
+
+
+def _draw_card_placeholder(p, w, h, element, accent):
+    from PyQt6.QtGui import QRadialGradient, QPen
+    from PyQt6.QtCore import QRectF
+    col = character_info.ELEMENT_COLORS.get(element, accent)
+    cx, cy = w / 2, (h - 44) / 2 + 12
+    glow = QRadialGradient(cx, cy, w * 0.55)
+    glow.setColorAt(0, _qc(col, 0.34))
+    glow.setColorAt(1, _qc(col, 0))
+    p.fillRect(QRectF(0, 0, w, h), glow)
+    path = _element_path(element, cx, cy, w * 0.27)
+    p.setBrush(_qc(col, 0.10) if element not in ("Cryo", "Anemo") else Qt.BrushStyle.NoBrush)
+    p.setPen(QPen(_qc(col, 0.55), 2.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+    p.drawPath(path)
+    p.setPen(QPen(_qc(col, 0.22), 1))
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    p.drawEllipse(QRectF(cx - w * 0.36, cy - w * 0.36, w * 0.72, w * 0.72))
+
+
 def _off_name(name):
     return re.sub(r'^disabled[_\- ]?', '', name, flags=re.IGNORECASE)
 
@@ -1871,10 +1958,14 @@ class FolderCard(QFrame):
                 f.setPixelSize(54)
                 p.setFont(f)
                 p.drawText(QRectF(0, 0, w, h - 40), Qt.AlignmentFlag.AlignCenter, chr(0xE7B8))
-            else:
+            elif self.is_mod:
                 p.setFont(_display_font(54))
                 letter = next((ch for ch in self.display_name if ch.isalnum()), "?").upper()
                 p.drawText(QRectF(0, 0, w, h - 40), Qt.AlignmentFlag.AlignCenter, letter)
+            else:
+                p.save()
+                _draw_card_placeholder(p, w, h, self.element, accent)
+                p.restore()
 
         if self.disabled_mod:
             p.fillRect(QRectF(0, 0, w, h), _qc(bg, 0.62 if self.is_mod else 0.45))
