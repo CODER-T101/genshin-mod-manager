@@ -178,15 +178,18 @@ genshin-mod-manager/
 
 ## 🎨 Available Themes
 
-1. 🪨 Graphite Gray
-2. 🎩 Dark Elegance
-3. 🦉 Forest Night
-4. 🌙 Slate Blue
-5. ☕ Warm Gray
-6. 🌊 Ocean Mist (Animated)
-7. 🌅 Sunset Soft (Animated)
-8. 💜 Purple Haze (Animated)
-9. 🌿 Sage Green (Animated)
+- **Celestial · gold** (default)
+- Relic · gold, Relic · silver, Relic · jade
+- Frostbite · ice
+- Abyss · violet
+- Pyro · ember
+- Tactical · red
+- Stealth · mono
+- Neon · cyan
+- Toxic · lime
+- Synthwave · pink
+
+Pick one from the theme menu at the top of the window.
 
 ## 🛠️ Troubleshooting
 

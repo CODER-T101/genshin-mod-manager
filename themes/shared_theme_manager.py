@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import QWidget
 from PyQt6.QtGui import QColor, QPalette
 
 THEME_CONFIG_FILE = Path(__file__).resolve().parent.parent / "theme_config.json"
+DEFAULT_THEME = "celestial"
 
 def _palette(name, style, bg, bg2, surface, field, control, hover, border, fg, muted, accent, accent2, accent_fg,
              chamfer=14):
@@ -47,7 +48,7 @@ def _palette(name, style, bg, bg2, surface, field, control, hover, border, fg, m
 
 def get_themes():
     return {
-        # relic: warm ink, gold leaf, serif display, hairlines and grain (default)
+        # relic: warm ink, gold leaf, serif display, hairlines and grain
         "dark":        _palette("Relic · gold",      "relic",   "#0a0908", "#060504", "#12100c", "#0d0b09", "#1b1711", "#262017", "#2c2518",
                                 "#f3ead5", "#948a70", "#e0b23e", "#9a6a18", "#2a1c05", chamfer=0),
         "relic_silver": _palette("Relic · silver",   "relic",   "#09090b", "#050506", "#111215", "#0c0d10", "#181a1f", "#21242a", "#2a2d34",
@@ -131,7 +132,7 @@ class ThemeManager(QObject):
         # Ensure theme config file exists
         THEME_CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
         if not THEME_CONFIG_FILE.exists():
-            self.save_theme("dark")
+            self.save_theme(DEFAULT_THEME)
         
         # Watch for file changes
         self.watcher.addPath(str(THEME_CONFIG_FILE))
@@ -146,17 +147,17 @@ class ThemeManager(QObject):
         try:
             with open(THEME_CONFIG_FILE, 'r') as f:
                 data = json.load(f)
-                theme_name = data.get('theme', 'dark')
+                theme_name = data.get('theme', DEFAULT_THEME)
                 if theme_name not in self.themes:
-                    theme_name = 'dark'
+                    theme_name = DEFAULT_THEME
                 return theme_name
         except:
-            return 'dark'
+            return DEFAULT_THEME
     
     def save_theme(self, theme_name):
         """Save theme to file"""
         if theme_name not in self.themes:
-            theme_name = 'dark'
+            theme_name = DEFAULT_THEME
         
         try:
             with open(THEME_CONFIG_FILE, 'w') as f:
@@ -176,11 +177,11 @@ class ThemeManager(QObject):
     
     def get_theme_data(self, theme_name):
         """Get theme color data"""
-        return self.themes.get(theme_name, self.themes['dark'])
+        return self.themes.get(theme_name, self.themes[DEFAULT_THEME])
     
     def is_animated(self, theme_name):
         """Check if theme has animations"""
-        theme = self.themes.get(theme_name, self.themes['dark'])
+        theme = self.themes.get(theme_name, self.themes[DEFAULT_THEME])
         return theme.get('animated', False)
     
     def start_theme_animation(self, theme_name):
@@ -205,7 +206,7 @@ class ThemeManager(QObject):
     
     def get_theme_display_name(self, theme_name):
         """Get human-readable theme name"""
-        theme = self.themes.get(theme_name, self.themes['dark'])
+        theme = self.themes.get(theme_name, self.themes[DEFAULT_THEME])
         return theme.get('name', theme_name.title())
 
 
