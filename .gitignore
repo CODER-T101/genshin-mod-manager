@@ -22,5 +22,6 @@ mods/*
 !backups/.gitkeep
 
 # --- game art: downloaded on the user's PC, never shipped ---
-Thumbnails/genshin_characters/
-Thumbnails/*.zip
+Thumbnails/*
+!Thumbnails/*.py
+ggconfig.json
