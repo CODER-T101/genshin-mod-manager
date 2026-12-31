@@ -21,7 +21,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         if any(part.startswith(".restore_") for part in rel.parts): continue   # half-finished restore staging
         if p.name in SKIP_NAMES or p.suffix.lower() in SKIP_SUFFIX: continue
         if p.suffix.lower() in {".png"} and p.parent == ROOT: continue
-        if rel.parts[0] == "Thumbnails" and (len(rel.parts) > 2 or p.suffix.lower() != ".py"): continue      # stray root screenshots
+        if rel.parts[0] == "Thumbnails" and rel.parts[1] != "portraits" and (len(rel.parts) > 2 or p.suffix.lower() != ".py"): continue      # stray root screenshots
         z.write(p, Path("GamerModManager") / rel); n += 1
     z.writestr("GamerModManager/config.json", DEFAULT_CONFIG)               # fresh config: no personal paths
     z.writestr("GamerModManager/mods/.keep", "")

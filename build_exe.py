@@ -47,7 +47,7 @@ def app_files():
             continue
         if p.suffix.lower() == ".png" and p.parent == ROOT:
             continue
-        if rel.parts[0] == "Thumbnails" and (len(rel.parts) > 2 or p.suffix.lower() != ".py"):
+        if rel.parts[0] == "Thumbnails" and rel.parts[1] != "portraits" and (len(rel.parts) > 2 or p.suffix.lower() != ".py"):
             continue
         yield p, rel
 

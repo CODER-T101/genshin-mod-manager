@@ -1,0 +1,10 @@
+Character portraits
+
+These images come from the ModDeck Avatar Pack (genshin-impact), curated 2026-12-29,
+a free non-commercial community resource. Only the 512 px WebP tier for Genshin
+characters is included here. README_UPSCALE.txt and manifest.json are the pack's own
+files, included unchanged as its terms require.
+
+All character artwork is (c) miHoYo / HoYoverse (Cognosphere), who keep all rights.
+These images are not covered by Gamer Mod Manager's license. They are included for
+free, non-commercial use only, and will be removed if the rights holder asks.

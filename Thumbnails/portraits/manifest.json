@@ -1,0 +1,2737 @@
+{
+  "format": "moddeck-cover-pack",
+  "schemaVersion": 2,
+  "packName": "ModDeck Avatar Pack (genshin-impact)",
+  "tiers": [
+    "original",
+    "hd",
+    "smooth"
+  ],
+  "upscaleNote": "Low-res portraits (<1024px) upscaled to 1024px via ultrasharp-v2 (4x-UltraSharpV2.safetensors) on RTX 4090 with alpha edge bleed; vector util icons untouched.",
+  "upscaleModel": "ultrasharp-v2",
+  "attribution": "Free non-commercial community resource for personal study, technical research, and open non-commercial redistribution. Standalone PNG/WebP portraits with optional ModDeck import. Each respective game company retains full original copyright and intellectual property rights to all character artwork and assets. Utility category icons are original vector graphics created for ModDeck.",
+  "games": {
+    "genshin-impact": [
+      {
+        "zh": "神里绫华",
+        "en": "Kamisato Ayaka",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 749,
+        "nativeWidth": 199,
+        "file": "genshin-impact/hd/Kamisato_Ayaka.png",
+        "files": {
+          "original": "genshin-impact/original/Kamisato_Ayaka.png",
+          "hd": "genshin-impact/hd/Kamisato_Ayaka.png",
+          "smooth": "genshin-impact/smooth/Kamisato_Ayaka.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "琴",
+        "en": "Jean",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 751,
+        "nativeWidth": 201,
+        "file": "genshin-impact/hd/Jean.png",
+        "files": {
+          "original": "genshin-impact/original/Jean.png",
+          "hd": "genshin-impact/hd/Jean.png",
+          "smooth": "genshin-impact/smooth/Jean.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "丽莎",
+        "en": "Lisa",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 757,
+        "nativeWidth": 207,
+        "file": "genshin-impact/hd/Lisa.png",
+        "files": {
+          "original": "genshin-impact/original/Lisa.png",
+          "hd": "genshin-impact/hd/Lisa.png",
+          "smooth": "genshin-impact/smooth/Lisa.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "芭芭拉",
+        "en": "Barbara",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 781,
+        "nativeWidth": 231,
+        "file": "genshin-impact/hd/Barbara.png",
+        "files": {
+          "original": "genshin-impact/original/Barbara.png",
+          "hd": "genshin-impact/hd/Barbara.png",
+          "smooth": "genshin-impact/smooth/Barbara.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "凯亚",
+        "en": "Kaeya",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 725,
+        "nativeWidth": 175,
+        "file": "genshin-impact/hd/Kaeya.png",
+        "files": {
+          "original": "genshin-impact/original/Kaeya.png",
+          "hd": "genshin-impact/hd/Kaeya.png",
+          "smooth": "genshin-impact/smooth/Kaeya.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "迪卢克",
+        "en": "Diluc",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 757,
+        "nativeWidth": 207,
+        "file": "genshin-impact/hd/Diluc.png",
+        "files": {
+          "original": "genshin-impact/original/Diluc.png",
+          "hd": "genshin-impact/hd/Diluc.png",
+          "smooth": "genshin-impact/smooth/Diluc.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "雷泽",
+        "en": "Razor",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 765,
+        "nativeWidth": 215,
+        "file": "genshin-impact/hd/Razor.png",
+        "files": {
+          "original": "genshin-impact/original/Razor.png",
+          "hd": "genshin-impact/hd/Razor.png",
+          "smooth": "genshin-impact/smooth/Razor.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "安柏",
+        "en": "Amber",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 775,
+        "nativeWidth": 225,
+        "file": "genshin-impact/hd/Amber.png",
+        "files": {
+          "original": "genshin-impact/original/Amber.png",
+          "hd": "genshin-impact/hd/Amber.png",
+          "smooth": "genshin-impact/smooth/Amber.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "温迪",
+        "en": "Venti",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 782,
+        "nativeWidth": 232,
+        "file": "genshin-impact/hd/Venti.png",
+        "files": {
+          "original": "genshin-impact/original/Venti.png",
+          "hd": "genshin-impact/hd/Venti.png",
+          "smooth": "genshin-impact/smooth/Venti.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "香菱",
+        "en": "Xiangling",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 777,
+        "nativeWidth": 227,
+        "file": "genshin-impact/hd/Xiangling.png",
+        "files": {
+          "original": "genshin-impact/original/Xiangling.png",
+          "hd": "genshin-impact/hd/Xiangling.png",
+          "smooth": "genshin-impact/smooth/Xiangling.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "北斗",
+        "en": "Beidou",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 749,
+        "nativeWidth": 199,
+        "file": "genshin-impact/hd/Beidou.png",
+        "files": {
+          "original": "genshin-impact/original/Beidou.png",
+          "hd": "genshin-impact/hd/Beidou.png",
+          "smooth": "genshin-impact/smooth/Beidou.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "行秋",
+        "en": "Xingqiu",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 751,
+        "nativeWidth": 201,
+        "file": "genshin-impact/hd/Xingqiu.png",
+        "files": {
+          "original": "genshin-impact/original/Xingqiu.png",
+          "hd": "genshin-impact/hd/Xingqiu.png",
+          "smooth": "genshin-impact/smooth/Xingqiu.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "魈",
+        "en": "Xiao",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 773,
+        "nativeWidth": 223,
+        "file": "genshin-impact/hd/Xiao.png",
+        "files": {
+          "original": "genshin-impact/original/Xiao.png",
+          "hd": "genshin-impact/hd/Xiao.png",
+          "smooth": "genshin-impact/smooth/Xiao.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "凝光",
+        "en": "Ningguang",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 757,
+        "nativeWidth": 207,
+        "file": "genshin-impact/hd/Ningguang.png",
+        "files": {
+          "original": "genshin-impact/original/Ningguang.png",
+          "hd": "genshin-impact/hd/Ningguang.png",
+          "smooth": "genshin-impact/smooth/Ningguang.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "可莉",
+        "en": "Klee",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 815,
+        "nativeWidth": 265,
+        "file": "genshin-impact/hd/Klee.png",
+        "files": {
+          "original": "genshin-impact/original/Klee.png",
+          "hd": "genshin-impact/hd/Klee.png",
+          "smooth": "genshin-impact/smooth/Klee.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "钟离",
+        "en": "Zhongli",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 637,
+        "nativeWidth": 187,
+        "file": "genshin-impact/hd/Zhongli.png",
+        "files": {
+          "original": "genshin-impact/original/Zhongli.png",
+          "hd": "genshin-impact/hd/Zhongli.png",
+          "smooth": "genshin-impact/smooth/Zhongli.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "菲谢尔",
+        "en": "Fischl",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 751,
+        "nativeWidth": 201,
+        "file": "genshin-impact/hd/Fischl.png",
+        "files": {
+          "original": "genshin-impact/original/Fischl.png",
+          "hd": "genshin-impact/hd/Fischl.png",
+          "smooth": "genshin-impact/smooth/Fischl.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "班尼特",
+        "en": "Bennett",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 761,
+        "nativeWidth": 211,
+        "file": "genshin-impact/hd/Bennett.png",
+        "files": {
+          "original": "genshin-impact/original/Bennett.png",
+          "hd": "genshin-impact/hd/Bennett.png",
+          "smooth": "genshin-impact/smooth/Bennett.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "达达利亚",
+        "en": "Tartaglia",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 726,
+        "nativeWidth": 176,
+        "file": "genshin-impact/hd/Tartaglia.png",
+        "files": {
+          "original": "genshin-impact/original/Tartaglia.png",
+          "hd": "genshin-impact/hd/Tartaglia.png",
+          "smooth": "genshin-impact/smooth/Tartaglia.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "诺艾尔",
+        "en": "Noelle",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 764,
+        "nativeWidth": 214,
+        "file": "genshin-impact/hd/Noelle.png",
+        "files": {
+          "original": "genshin-impact/original/Noelle.png",
+          "hd": "genshin-impact/hd/Noelle.png",
+          "smooth": "genshin-impact/smooth/Noelle.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "七七",
+        "en": "Qiqi",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 784,
+        "nativeWidth": 234,
+        "file": "genshin-impact/hd/Qiqi.png",
+        "files": {
+          "original": "genshin-impact/original/Qiqi.png",
+          "hd": "genshin-impact/hd/Qiqi.png",
+          "smooth": "genshin-impact/smooth/Qiqi.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "重云",
+        "en": "Chongyun",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 763,
+        "nativeWidth": 213,
+        "file": "genshin-impact/hd/Chongyun.png",
+        "files": {
+          "original": "genshin-impact/original/Chongyun.png",
+          "hd": "genshin-impact/hd/Chongyun.png",
+          "smooth": "genshin-impact/smooth/Chongyun.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "甘雨",
+        "en": "Ganyu",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 747,
+        "nativeWidth": 197,
+        "file": "genshin-impact/hd/Ganyu.png",
+        "files": {
+          "original": "genshin-impact/original/Ganyu.png",
+          "hd": "genshin-impact/hd/Ganyu.png",
+          "smooth": "genshin-impact/smooth/Ganyu.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "阿贝多",
+        "en": "Albedo",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 756,
+        "nativeWidth": 206,
+        "file": "genshin-impact/hd/Albedo.png",
+        "files": {
+          "original": "genshin-impact/original/Albedo.png",
+          "hd": "genshin-impact/hd/Albedo.png",
+          "smooth": "genshin-impact/smooth/Albedo.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "迪奥娜",
+        "en": "Diona",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 815,
+        "nativeWidth": 265,
+        "file": "genshin-impact/hd/Diona.png",
+        "files": {
+          "original": "genshin-impact/original/Diona.png",
+          "hd": "genshin-impact/hd/Diona.png",
+          "smooth": "genshin-impact/smooth/Diona.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "莫娜",
+        "en": "Mona",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 803,
+        "nativeWidth": 253,
+        "file": "genshin-impact/hd/Mona.png",
+        "files": {
+          "original": "genshin-impact/original/Mona.png",
+          "hd": "genshin-impact/hd/Mona.png",
+          "smooth": "genshin-impact/smooth/Mona.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "刻晴",
+        "en": "Keqing",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 770,
+        "nativeWidth": 220,
+        "file": "genshin-impact/hd/Keqing.png",
+        "files": {
+          "original": "genshin-impact/original/Keqing.png",
+          "hd": "genshin-impact/hd/Keqing.png",
+          "smooth": "genshin-impact/smooth/Keqing.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "砂糖",
+        "en": "Sucrose",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 762,
+        "nativeWidth": 212,
+        "file": "genshin-impact/hd/Sucrose.png",
+        "files": {
+          "original": "genshin-impact/original/Sucrose.png",
+          "hd": "genshin-impact/hd/Sucrose.png",
+          "smooth": "genshin-impact/smooth/Sucrose.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "辛焱",
+        "en": "Xinyan",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 768,
+        "nativeWidth": 218,
+        "file": "genshin-impact/hd/Xinyan.png",
+        "files": {
+          "original": "genshin-impact/original/Xinyan.png",
+          "hd": "genshin-impact/hd/Xinyan.png",
+          "smooth": "genshin-impact/smooth/Xinyan.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "罗莎莉亚",
+        "en": "Rosaria",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 739,
+        "nativeWidth": 189,
+        "file": "genshin-impact/hd/Rosaria.png",
+        "files": {
+          "original": "genshin-impact/original/Rosaria.png",
+          "hd": "genshin-impact/hd/Rosaria.png",
+          "smooth": "genshin-impact/smooth/Rosaria.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "胡桃",
+        "en": "Hu Tao",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 780,
+        "nativeWidth": 230,
+        "file": "genshin-impact/hd/Hu_Tao.png",
+        "files": {
+          "original": "genshin-impact/original/Hu_Tao.png",
+          "hd": "genshin-impact/hd/Hu_Tao.png",
+          "smooth": "genshin-impact/smooth/Hu_Tao.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "枫原万叶",
+        "en": "Kaedehara Kazuha",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 747,
+        "nativeWidth": 197,
+        "file": "genshin-impact/hd/Kaedehara_Kazuha.png",
+        "files": {
+          "original": "genshin-impact/original/Kaedehara_Kazuha.png",
+          "hd": "genshin-impact/hd/Kaedehara_Kazuha.png",
+          "smooth": "genshin-impact/smooth/Kaedehara_Kazuha.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "烟绯",
+        "en": "Yanfei",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 798,
+        "nativeWidth": 248,
+        "file": "genshin-impact/hd/Yanfei.png",
+        "files": {
+          "original": "genshin-impact/original/Yanfei.png",
+          "hd": "genshin-impact/hd/Yanfei.png",
+          "smooth": "genshin-impact/smooth/Yanfei.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "宵宫",
+        "en": "Yoimiya",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 777,
+        "nativeWidth": 227,
+        "file": "genshin-impact/hd/Yoimiya.png",
+        "files": {
+          "original": "genshin-impact/original/Yoimiya.png",
+          "hd": "genshin-impact/hd/Yoimiya.png",
+          "smooth": "genshin-impact/smooth/Yoimiya.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "托马",
+        "en": "Thoma",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 793,
+        "nativeWidth": 243,
+        "file": "genshin-impact/hd/Thoma.png",
+        "files": {
+          "original": "genshin-impact/original/Thoma.png",
+          "hd": "genshin-impact/hd/Thoma.png",
+          "smooth": "genshin-impact/smooth/Thoma.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "优菈",
+        "en": "Eula",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 754,
+        "nativeWidth": 204,
+        "file": "genshin-impact/hd/Eula.png",
+        "files": {
+          "original": "genshin-impact/original/Eula.png",
+          "hd": "genshin-impact/hd/Eula.png",
+          "smooth": "genshin-impact/smooth/Eula.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "雷电将军",
+        "en": "Raiden Shogun",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 672,
+        "nativeWidth": 222,
+        "file": "genshin-impact/hd/Raiden_Shogun.png",
+        "files": {
+          "original": "genshin-impact/original/Raiden_Shogun.png",
+          "hd": "genshin-impact/hd/Raiden_Shogun.png",
+          "smooth": "genshin-impact/smooth/Raiden_Shogun.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "早柚",
+        "en": "Sayu",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 795,
+        "nativeWidth": 245,
+        "file": "genshin-impact/hd/Sayu.png",
+        "files": {
+          "original": "genshin-impact/original/Sayu.png",
+          "hd": "genshin-impact/hd/Sayu.png",
+          "smooth": "genshin-impact/smooth/Sayu.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "珊瑚宫心海",
+        "en": "Sangonomiya Kokomi",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 761,
+        "nativeWidth": 211,
+        "file": "genshin-impact/hd/Sangonomiya_Kokomi.png",
+        "files": {
+          "original": "genshin-impact/original/Sangonomiya_Kokomi.png",
+          "hd": "genshin-impact/hd/Sangonomiya_Kokomi.png",
+          "smooth": "genshin-impact/smooth/Sangonomiya_Kokomi.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "五郎",
+        "en": "Gorou",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 776,
+        "nativeWidth": 226,
+        "file": "genshin-impact/hd/Gorou.png",
+        "files": {
+          "original": "genshin-impact/original/Gorou.png",
+          "hd": "genshin-impact/hd/Gorou.png",
+          "smooth": "genshin-impact/smooth/Gorou.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "九条裟罗",
+        "en": "Kujou Sara",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 725,
+        "nativeWidth": 175,
+        "file": "genshin-impact/hd/Kujou_Sara.png",
+        "files": {
+          "original": "genshin-impact/original/Kujou_Sara.png",
+          "hd": "genshin-impact/hd/Kujou_Sara.png",
+          "smooth": "genshin-impact/smooth/Kujou_Sara.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "荒泷一斗",
+        "en": "Arataki Itto",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 751,
+        "nativeWidth": 201,
+        "file": "genshin-impact/hd/Arataki_Itto.png",
+        "files": {
+          "original": "genshin-impact/original/Arataki_Itto.png",
+          "hd": "genshin-impact/hd/Arataki_Itto.png",
+          "smooth": "genshin-impact/smooth/Arataki_Itto.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "八重神子",
+        "en": "Yae Miko",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 658,
+        "nativeWidth": 208,
+        "file": "genshin-impact/hd/Yae_Miko.png",
+        "files": {
+          "original": "genshin-impact/original/Yae_Miko.png",
+          "hd": "genshin-impact/hd/Yae_Miko.png",
+          "smooth": "genshin-impact/smooth/Yae_Miko.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "鹿野院平藏",
+        "en": "Shikanoin Heizou",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 770,
+        "nativeWidth": 220,
+        "file": "genshin-impact/hd/Shikanoin_Heizou.png",
+        "files": {
+          "original": "genshin-impact/original/Shikanoin_Heizou.png",
+          "hd": "genshin-impact/hd/Shikanoin_Heizou.png",
+          "smooth": "genshin-impact/smooth/Shikanoin_Heizou.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "夜兰",
+        "en": "Yelan",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 649,
+        "nativeWidth": 199,
+        "file": "genshin-impact/hd/Yelan.png",
+        "files": {
+          "original": "genshin-impact/original/Yelan.png",
+          "hd": "genshin-impact/hd/Yelan.png",
+          "smooth": "genshin-impact/smooth/Yelan.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "绮良良",
+        "en": "Kirara",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 749,
+        "nativeWidth": 199,
+        "file": "genshin-impact/hd/Kirara.png",
+        "files": {
+          "original": "genshin-impact/original/Kirara.png",
+          "hd": "genshin-impact/hd/Kirara.png",
+          "smooth": "genshin-impact/smooth/Kirara.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "埃洛伊",
+        "en": "Aloy",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 806,
+        "nativeWidth": 256,
+        "file": "genshin-impact/hd/Aloy.png",
+        "files": {
+          "original": "genshin-impact/original/Aloy.png",
+          "hd": "genshin-impact/hd/Aloy.png",
+          "smooth": "genshin-impact/smooth/Aloy.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "申鹤",
+        "en": "Shenhe",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 747,
+        "nativeWidth": 197,
+        "file": "genshin-impact/hd/Shenhe.png",
+        "files": {
+          "original": "genshin-impact/original/Shenhe.png",
+          "hd": "genshin-impact/hd/Shenhe.png",
+          "smooth": "genshin-impact/smooth/Shenhe.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "云堇",
+        "en": "Yun Jin",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 753,
+        "nativeWidth": 203,
+        "file": "genshin-impact/hd/Yun_Jin.png",
+        "files": {
+          "original": "genshin-impact/original/Yun_Jin.png",
+          "hd": "genshin-impact/hd/Yun_Jin.png",
+          "smooth": "genshin-impact/smooth/Yun_Jin.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "久岐忍",
+        "en": "Kuki Shinobu",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 762,
+        "nativeWidth": 212,
+        "file": "genshin-impact/hd/Kuki_Shinobu.png",
+        "files": {
+          "original": "genshin-impact/original/Kuki_Shinobu.png",
+          "hd": "genshin-impact/hd/Kuki_Shinobu.png",
+          "smooth": "genshin-impact/smooth/Kuki_Shinobu.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "神里绫人",
+        "en": "Kamisato Ayato",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 743,
+        "nativeWidth": 193,
+        "file": "genshin-impact/hd/Kamisato_Ayato.png",
+        "files": {
+          "original": "genshin-impact/original/Kamisato_Ayato.png",
+          "hd": "genshin-impact/hd/Kamisato_Ayato.png",
+          "smooth": "genshin-impact/smooth/Kamisato_Ayato.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "柯莱",
+        "en": "Collei",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 757,
+        "nativeWidth": 207,
+        "file": "genshin-impact/hd/Collei.png",
+        "files": {
+          "original": "genshin-impact/original/Collei.png",
+          "hd": "genshin-impact/hd/Collei.png",
+          "smooth": "genshin-impact/smooth/Collei.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "多莉",
+        "en": "Dori",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 777,
+        "nativeWidth": 227,
+        "file": "genshin-impact/hd/Dori.png",
+        "files": {
+          "original": "genshin-impact/original/Dori.png",
+          "hd": "genshin-impact/hd/Dori.png",
+          "smooth": "genshin-impact/smooth/Dori.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "提纳里",
+        "en": "Tighnari",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 783,
+        "nativeWidth": 233,
+        "file": "genshin-impact/hd/Tighnari.png",
+        "files": {
+          "original": "genshin-impact/original/Tighnari.png",
+          "hd": "genshin-impact/hd/Tighnari.png",
+          "smooth": "genshin-impact/smooth/Tighnari.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "妮露",
+        "en": "Nilou",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 734,
+        "nativeWidth": 184,
+        "file": "genshin-impact/hd/Nilou.png",
+        "files": {
+          "original": "genshin-impact/original/Nilou.png",
+          "hd": "genshin-impact/hd/Nilou.png",
+          "smooth": "genshin-impact/smooth/Nilou.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "赛诺",
+        "en": "Cyno",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 755,
+        "nativeWidth": 205,
+        "file": "genshin-impact/hd/Cyno.png",
+        "files": {
+          "original": "genshin-impact/original/Cyno.png",
+          "hd": "genshin-impact/hd/Cyno.png",
+          "smooth": "genshin-impact/smooth/Cyno.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "坎蒂丝",
+        "en": "Candace",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 753,
+        "nativeWidth": 203,
+        "file": "genshin-impact/hd/Candace.png",
+        "files": {
+          "original": "genshin-impact/original/Candace.png",
+          "hd": "genshin-impact/hd/Candace.png",
+          "smooth": "genshin-impact/smooth/Candace.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "纳西妲",
+        "en": "Nahida",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 711,
+        "nativeWidth": 261,
+        "file": "genshin-impact/hd/Nahida.png",
+        "files": {
+          "original": "genshin-impact/original/Nahida.png",
+          "hd": "genshin-impact/hd/Nahida.png",
+          "smooth": "genshin-impact/smooth/Nahida.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "莱依拉",
+        "en": "Layla",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 770,
+        "nativeWidth": 220,
+        "file": "genshin-impact/hd/Layla.png",
+        "files": {
+          "original": "genshin-impact/original/Layla.png",
+          "hd": "genshin-impact/hd/Layla.png",
+          "smooth": "genshin-impact/smooth/Layla.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "流浪者",
+        "en": "Wanderer",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 646,
+        "nativeWidth": 196,
+        "file": "genshin-impact/hd/Wanderer.png",
+        "files": {
+          "original": "genshin-impact/original/Wanderer.png",
+          "hd": "genshin-impact/hd/Wanderer.png",
+          "smooth": "genshin-impact/smooth/Wanderer.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "珐露珊",
+        "en": "Faruzan",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 767,
+        "nativeWidth": 217,
+        "file": "genshin-impact/hd/Faruzan.png",
+        "files": {
+          "original": "genshin-impact/original/Faruzan.png",
+          "hd": "genshin-impact/hd/Faruzan.png",
+          "smooth": "genshin-impact/smooth/Faruzan.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "瑶瑶",
+        "en": "Yaoyao",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 805,
+        "nativeWidth": 255,
+        "file": "genshin-impact/hd/Yaoyao.png",
+        "files": {
+          "original": "genshin-impact/original/Yaoyao.png",
+          "hd": "genshin-impact/hd/Yaoyao.png",
+          "smooth": "genshin-impact/smooth/Yaoyao.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "艾尔海森",
+        "en": "Alhaitham",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 737,
+        "nativeWidth": 187,
+        "file": "genshin-impact/hd/Alhaitham.png",
+        "files": {
+          "original": "genshin-impact/original/Alhaitham.png",
+          "hd": "genshin-impact/hd/Alhaitham.png",
+          "smooth": "genshin-impact/smooth/Alhaitham.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "迪希雅",
+        "en": "Dehya",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 746,
+        "nativeWidth": 196,
+        "file": "genshin-impact/hd/Dehya.png",
+        "files": {
+          "original": "genshin-impact/original/Dehya.png",
+          "hd": "genshin-impact/hd/Dehya.png",
+          "smooth": "genshin-impact/smooth/Dehya.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "米卡",
+        "en": "Mika",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 767,
+        "nativeWidth": 217,
+        "file": "genshin-impact/hd/Mika.png",
+        "files": {
+          "original": "genshin-impact/original/Mika.png",
+          "hd": "genshin-impact/hd/Mika.png",
+          "smooth": "genshin-impact/smooth/Mika.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "卡维",
+        "en": "Kaveh",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 740,
+        "nativeWidth": 190,
+        "file": "genshin-impact/hd/Kaveh.png",
+        "files": {
+          "original": "genshin-impact/original/Kaveh.png",
+          "hd": "genshin-impact/hd/Kaveh.png",
+          "smooth": "genshin-impact/smooth/Kaveh.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "白术",
+        "en": "Baizhu",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 727,
+        "nativeWidth": 177,
+        "file": "genshin-impact/hd/Baizhu.png",
+        "files": {
+          "original": "genshin-impact/original/Baizhu.png",
+          "hd": "genshin-impact/hd/Baizhu.png",
+          "smooth": "genshin-impact/smooth/Baizhu.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "琳妮特",
+        "en": "Lynette",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 760,
+        "nativeWidth": 210,
+        "file": "genshin-impact/hd/Lynette.png",
+        "files": {
+          "original": "genshin-impact/original/Lynette.png",
+          "hd": "genshin-impact/hd/Lynette.png",
+          "smooth": "genshin-impact/smooth/Lynette.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "林尼",
+        "en": "Lyney",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 750,
+        "nativeWidth": 200,
+        "file": "genshin-impact/hd/Lyney.png",
+        "files": {
+          "original": "genshin-impact/original/Lyney.png",
+          "hd": "genshin-impact/hd/Lyney.png",
+          "smooth": "genshin-impact/smooth/Lyney.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "菲米尼",
+        "en": "Freminet",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 767,
+        "nativeWidth": 217,
+        "file": "genshin-impact/hd/Freminet.png",
+        "files": {
+          "original": "genshin-impact/original/Freminet.png",
+          "hd": "genshin-impact/hd/Freminet.png",
+          "smooth": "genshin-impact/smooth/Freminet.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "莱欧斯利",
+        "en": "Wriothesley",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 747,
+        "nativeWidth": 197,
+        "file": "genshin-impact/hd/Wriothesley.png",
+        "files": {
+          "original": "genshin-impact/original/Wriothesley.png",
+          "hd": "genshin-impact/hd/Wriothesley.png",
+          "smooth": "genshin-impact/smooth/Wriothesley.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "那维莱特",
+        "en": "Neuvillette",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 650,
+        "nativeWidth": 200,
+        "file": "genshin-impact/hd/Neuvillette.png",
+        "files": {
+          "original": "genshin-impact/original/Neuvillette.png",
+          "hd": "genshin-impact/hd/Neuvillette.png",
+          "smooth": "genshin-impact/smooth/Neuvillette.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "夏洛蒂",
+        "en": "Charlotte",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 761,
+        "nativeWidth": 211,
+        "file": "genshin-impact/hd/Charlotte.png",
+        "files": {
+          "original": "genshin-impact/original/Charlotte.png",
+          "hd": "genshin-impact/hd/Charlotte.png",
+          "smooth": "genshin-impact/smooth/Charlotte.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "芙宁娜",
+        "en": "Furina",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 642,
+        "nativeWidth": 192,
+        "file": "genshin-impact/hd/Furina.png",
+        "files": {
+          "original": "genshin-impact/original/Furina.png",
+          "hd": "genshin-impact/hd/Furina.png",
+          "smooth": "genshin-impact/smooth/Furina.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "夏沃蕾",
+        "en": "Chevreuse",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 826,
+        "nativeWidth": 276,
+        "file": "genshin-impact/hd/Chevreuse.png",
+        "files": {
+          "original": "genshin-impact/original/Chevreuse.png",
+          "hd": "genshin-impact/hd/Chevreuse.png",
+          "smooth": "genshin-impact/smooth/Chevreuse.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "娜维娅",
+        "en": "Navia",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 626,
+        "nativeWidth": 176,
+        "file": "genshin-impact/hd/Navia.png",
+        "files": {
+          "original": "genshin-impact/original/Navia.png",
+          "hd": "genshin-impact/hd/Navia.png",
+          "smooth": "genshin-impact/smooth/Navia.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "嘉明",
+        "en": "Gaming",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 756,
+        "nativeWidth": 206,
+        "file": "genshin-impact/hd/Gaming.png",
+        "files": {
+          "original": "genshin-impact/original/Gaming.png",
+          "hd": "genshin-impact/hd/Gaming.png",
+          "smooth": "genshin-impact/smooth/Gaming.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "闲云",
+        "en": "Xianyun",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 740,
+        "nativeWidth": 190,
+        "file": "genshin-impact/hd/Xianyun.png",
+        "files": {
+          "original": "genshin-impact/original/Xianyun.png",
+          "hd": "genshin-impact/hd/Xianyun.png",
+          "smooth": "genshin-impact/smooth/Xianyun.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "千织",
+        "en": "Chiori",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 767,
+        "nativeWidth": 217,
+        "file": "genshin-impact/hd/Chiori.png",
+        "files": {
+          "original": "genshin-impact/original/Chiori.png",
+          "hd": "genshin-impact/hd/Chiori.png",
+          "smooth": "genshin-impact/smooth/Chiori.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "希格雯",
+        "en": "Sigewinne",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 777,
+        "nativeWidth": 227,
+        "file": "genshin-impact/hd/Sigewinne.png",
+        "files": {
+          "original": "genshin-impact/original/Sigewinne.png",
+          "hd": "genshin-impact/hd/Sigewinne.png",
+          "smooth": "genshin-impact/smooth/Sigewinne.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "阿蕾奇诺",
+        "en": "Arlecchino",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 621,
+        "nativeWidth": 171,
+        "file": "genshin-impact/hd/Arlecchino.png",
+        "files": {
+          "original": "genshin-impact/original/Arlecchino.png",
+          "hd": "genshin-impact/hd/Arlecchino.png",
+          "smooth": "genshin-impact/smooth/Arlecchino.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "赛索斯",
+        "en": "Sethos",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 784,
+        "nativeWidth": 234,
+        "file": "genshin-impact/hd/Sethos.png",
+        "files": {
+          "original": "genshin-impact/original/Sethos.png",
+          "hd": "genshin-impact/hd/Sethos.png",
+          "smooth": "genshin-impact/smooth/Sethos.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "克洛琳德",
+        "en": "Clorinde",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 805,
+        "nativeWidth": 255,
+        "file": "genshin-impact/hd/Clorinde.png",
+        "files": {
+          "original": "genshin-impact/original/Clorinde.png",
+          "hd": "genshin-impact/hd/Clorinde.png",
+          "smooth": "genshin-impact/smooth/Clorinde.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "艾梅莉埃",
+        "en": "Emilie",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 763,
+        "nativeWidth": 213,
+        "file": "genshin-impact/hd/Emilie.png",
+        "files": {
+          "original": "genshin-impact/original/Emilie.png",
+          "hd": "genshin-impact/hd/Emilie.png",
+          "smooth": "genshin-impact/smooth/Emilie.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "卡齐娜",
+        "en": "Kachina",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 793,
+        "nativeWidth": 243,
+        "file": "genshin-impact/hd/Kachina.png",
+        "files": {
+          "original": "genshin-impact/original/Kachina.png",
+          "hd": "genshin-impact/hd/Kachina.png",
+          "smooth": "genshin-impact/smooth/Kachina.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "基尼奇",
+        "en": "Kinich",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 648,
+        "nativeWidth": 198,
+        "file": "genshin-impact/hd/Kinich.png",
+        "files": {
+          "original": "genshin-impact/original/Kinich.png",
+          "hd": "genshin-impact/hd/Kinich.png",
+          "smooth": "genshin-impact/smooth/Kinich.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "玛拉妮",
+        "en": "Mualani",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 767,
+        "nativeWidth": 217,
+        "file": "genshin-impact/hd/Mualani.png",
+        "files": {
+          "original": "genshin-impact/original/Mualani.png",
+          "hd": "genshin-impact/hd/Mualani.png",
+          "smooth": "genshin-impact/smooth/Mualani.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "希诺宁",
+        "en": "Xilonen",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 755,
+        "nativeWidth": 205,
+        "file": "genshin-impact/hd/Xilonen.png",
+        "files": {
+          "original": "genshin-impact/original/Xilonen.png",
+          "hd": "genshin-impact/hd/Xilonen.png",
+          "smooth": "genshin-impact/smooth/Xilonen.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "恰斯卡",
+        "en": "Chasca",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 769,
+        "nativeWidth": 219,
+        "file": "genshin-impact/hd/Chasca.png",
+        "files": {
+          "original": "genshin-impact/original/Chasca.png",
+          "hd": "genshin-impact/hd/Chasca.png",
+          "smooth": "genshin-impact/smooth/Chasca.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "欧洛伦",
+        "en": "Ororon",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 736,
+        "nativeWidth": 186,
+        "file": "genshin-impact/hd/Ororon.png",
+        "files": {
+          "original": "genshin-impact/original/Ororon.png",
+          "hd": "genshin-impact/hd/Ororon.png",
+          "smooth": "genshin-impact/smooth/Ororon.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "玛薇卡",
+        "en": "Mavuika",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 629,
+        "nativeWidth": 179,
+        "file": "genshin-impact/hd/Mavuika.png",
+        "files": {
+          "original": "genshin-impact/original/Mavuika.png",
+          "hd": "genshin-impact/hd/Mavuika.png",
+          "smooth": "genshin-impact/smooth/Mavuika.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "茜特菈莉",
+        "en": "Citlali",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 763,
+        "nativeWidth": 213,
+        "file": "genshin-impact/hd/Citlali.png",
+        "files": {
+          "original": "genshin-impact/original/Citlali.png",
+          "hd": "genshin-impact/hd/Citlali.png",
+          "smooth": "genshin-impact/smooth/Citlali.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "蓝砚",
+        "en": "Lan Yan",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 764,
+        "nativeWidth": 214,
+        "file": "genshin-impact/hd/Lan_Yan.png",
+        "files": {
+          "original": "genshin-impact/original/Lan_Yan.png",
+          "hd": "genshin-impact/hd/Lan_Yan.png",
+          "smooth": "genshin-impact/smooth/Lan_Yan.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "梦见月瑞希",
+        "en": "Yumemizuki Mizuki",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 661,
+        "nativeWidth": 211,
+        "file": "genshin-impact/hd/Yumemizuki_Mizuki.png",
+        "files": {
+          "original": "genshin-impact/original/Yumemizuki_Mizuki.png",
+          "hd": "genshin-impact/hd/Yumemizuki_Mizuki.png",
+          "smooth": "genshin-impact/smooth/Yumemizuki_Mizuki.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "伊安珊",
+        "en": "Iansan",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 816,
+        "nativeWidth": 266,
+        "file": "genshin-impact/hd/Iansan.png",
+        "files": {
+          "original": "genshin-impact/original/Iansan.png",
+          "hd": "genshin-impact/hd/Iansan.png",
+          "smooth": "genshin-impact/smooth/Iansan.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "瓦雷莎",
+        "en": "Varesa",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 976,
+        "nativeWidth": 426,
+        "file": "genshin-impact/hd/Varesa.png",
+        "files": {
+          "original": "genshin-impact/original/Varesa.png",
+          "hd": "genshin-impact/hd/Varesa.png",
+          "smooth": "genshin-impact/smooth/Varesa.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "爱可菲",
+        "en": "Escoffier",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 793,
+        "nativeWidth": 243,
+        "file": "genshin-impact/hd/Escoffier.png",
+        "files": {
+          "original": "genshin-impact/original/Escoffier.png",
+          "hd": "genshin-impact/hd/Escoffier.png",
+          "smooth": "genshin-impact/smooth/Escoffier.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "伊法",
+        "en": "Ifa",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 770,
+        "nativeWidth": 220,
+        "file": "genshin-impact/hd/Ifa.png",
+        "files": {
+          "original": "genshin-impact/original/Ifa.png",
+          "hd": "genshin-impact/hd/Ifa.png",
+          "smooth": "genshin-impact/smooth/Ifa.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "丝柯克",
+        "en": "Skirk",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 646,
+        "nativeWidth": 196,
+        "file": "genshin-impact/hd/Skirk.png",
+        "files": {
+          "original": "genshin-impact/original/Skirk.png",
+          "hd": "genshin-impact/hd/Skirk.png",
+          "smooth": "genshin-impact/smooth/Skirk.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "塔利雅",
+        "en": "Dahlia",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 751,
+        "nativeWidth": 201,
+        "file": "genshin-impact/hd/Dahlia.png",
+        "files": {
+          "original": "genshin-impact/original/Dahlia.png",
+          "hd": "genshin-impact/hd/Dahlia.png",
+          "smooth": "genshin-impact/smooth/Dahlia.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "伊涅芙",
+        "en": "Ineffa",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 756,
+        "nativeWidth": 206,
+        "file": "genshin-impact/hd/Ineffa.png",
+        "files": {
+          "original": "genshin-impact/original/Ineffa.png",
+          "hd": "genshin-impact/hd/Ineffa.png",
+          "smooth": "genshin-impact/smooth/Ineffa.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "奇偶·男性",
+        "en": "Manekin",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 823,
+        "nativeWidth": 273,
+        "file": "genshin-impact/hd/Manekin.png",
+        "files": {
+          "original": "genshin-impact/original/Manekin.png",
+          "hd": "genshin-impact/hd/Manekin.png",
+          "smooth": "genshin-impact/smooth/Manekin.webp"
+        },
+        "source": "gi.yatta.moe (avatar-icon-fallback)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "奇偶·女性",
+        "en": "Manekina",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 827,
+        "nativeWidth": 277,
+        "file": "genshin-impact/hd/Manekina.png",
+        "files": {
+          "original": "genshin-impact/original/Manekina.png",
+          "hd": "genshin-impact/hd/Manekina.png",
+          "smooth": "genshin-impact/smooth/Manekina.webp"
+        },
+        "source": "gi.yatta.moe (avatar-icon-fallback)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "菈乌玛",
+        "en": "Lauma",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 728,
+        "nativeWidth": 178,
+        "file": "genshin-impact/hd/Lauma.png",
+        "files": {
+          "original": "genshin-impact/original/Lauma.png",
+          "hd": "genshin-impact/hd/Lauma.png",
+          "smooth": "genshin-impact/smooth/Lauma.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "菲林斯",
+        "en": "Flins",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 731,
+        "nativeWidth": 181,
+        "file": "genshin-impact/hd/Flins.png",
+        "files": {
+          "original": "genshin-impact/original/Flins.png",
+          "hd": "genshin-impact/hd/Flins.png",
+          "smooth": "genshin-impact/smooth/Flins.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "爱诺",
+        "en": "Aino",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 819,
+        "nativeWidth": 269,
+        "file": "genshin-impact/hd/Aino.png",
+        "files": {
+          "original": "genshin-impact/original/Aino.png",
+          "hd": "genshin-impact/hd/Aino.png",
+          "smooth": "genshin-impact/smooth/Aino.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "奈芙尔",
+        "en": "Nefer",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 713,
+        "nativeWidth": 163,
+        "file": "genshin-impact/hd/Nefer.png",
+        "files": {
+          "original": "genshin-impact/original/Nefer.png",
+          "hd": "genshin-impact/hd/Nefer.png",
+          "smooth": "genshin-impact/smooth/Nefer.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "杜林",
+        "en": "Durin",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 791,
+        "nativeWidth": 241,
+        "file": "genshin-impact/hd/Durin.png",
+        "files": {
+          "original": "genshin-impact/original/Durin.png",
+          "hd": "genshin-impact/hd/Durin.png",
+          "smooth": "genshin-impact/smooth/Durin.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "雅珂达",
+        "en": "Jahoda",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 776,
+        "nativeWidth": 226,
+        "file": "genshin-impact/hd/Jahoda.png",
+        "files": {
+          "original": "genshin-impact/original/Jahoda.png",
+          "hd": "genshin-impact/hd/Jahoda.png",
+          "smooth": "genshin-impact/smooth/Jahoda.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "哥伦比娅",
+        "en": "Columbina",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 644,
+        "nativeWidth": 194,
+        "file": "genshin-impact/hd/Columbina.png",
+        "files": {
+          "original": "genshin-impact/original/Columbina.png",
+          "hd": "genshin-impact/hd/Columbina.png",
+          "smooth": "genshin-impact/smooth/Columbina.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "兹白",
+        "en": "Zibai",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 653,
+        "nativeWidth": 203,
+        "file": "genshin-impact/hd/Zibai.png",
+        "files": {
+          "original": "genshin-impact/original/Zibai.png",
+          "hd": "genshin-impact/hd/Zibai.png",
+          "smooth": "genshin-impact/smooth/Zibai.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "叶洛亚",
+        "en": "Illuga",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 780,
+        "nativeWidth": 230,
+        "file": "genshin-impact/hd/Illuga.png",
+        "files": {
+          "original": "genshin-impact/original/Illuga.png",
+          "hd": "genshin-impact/hd/Illuga.png",
+          "smooth": "genshin-impact/smooth/Illuga.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "法尔伽",
+        "en": "Varka",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 615,
+        "nativeWidth": 165,
+        "file": "genshin-impact/hd/Varka.png",
+        "files": {
+          "original": "genshin-impact/original/Varka.png",
+          "hd": "genshin-impact/hd/Varka.png",
+          "smooth": "genshin-impact/smooth/Varka.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "洛恩",
+        "en": "Lohen",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 728,
+        "nativeWidth": 178,
+        "file": "genshin-impact/hd/Lohen.png",
+        "files": {
+          "original": "genshin-impact/original/Lohen.png",
+          "hd": "genshin-impact/hd/Lohen.png",
+          "smooth": "genshin-impact/smooth/Lohen.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "莉奈娅",
+        "en": "Linnea",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 763,
+        "nativeWidth": 213,
+        "file": "genshin-impact/hd/Linnea.png",
+        "files": {
+          "original": "genshin-impact/original/Linnea.png",
+          "hd": "genshin-impact/hd/Linnea.png",
+          "smooth": "genshin-impact/smooth/Linnea.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "尼可",
+        "en": "Nicole",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 633,
+        "nativeWidth": 183,
+        "file": "genshin-impact/hd/Nicole.png",
+        "files": {
+          "original": "genshin-impact/original/Nicole.png",
+          "hd": "genshin-impact/hd/Nicole.png",
+          "smooth": "genshin-impact/smooth/Nicole.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "布伦妮",
+        "en": "Prune",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 810,
+        "nativeWidth": 260,
+        "file": "genshin-impact/hd/Prune.png",
+        "files": {
+          "original": "genshin-impact/original/Prune.png",
+          "hd": "genshin-impact/hd/Prune.png",
+          "smooth": "genshin-impact/smooth/Prune.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "桑多涅",
+        "en": "Sandrone",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 765,
+        "nativeWidth": 215,
+        "file": "genshin-impact/hd/Sandrone.png",
+        "files": {
+          "original": "genshin-impact/original/Sandrone.png",
+          "hd": "genshin-impact/hd/Sandrone.png",
+          "smooth": "genshin-impact/smooth/Sandrone.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "米提亚",
+        "en": "Mitya",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 743,
+        "nativeWidth": 193,
+        "file": "genshin-impact/hd/Mitya.png",
+        "files": {
+          "original": "genshin-impact/original/Mitya.png",
+          "hd": "genshin-impact/hd/Mitya.png",
+          "smooth": "genshin-impact/smooth/Mitya.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "瓦列里",
+        "en": "Valeriy",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 724,
+        "nativeWidth": 174,
+        "file": "genshin-impact/hd/Valeriy.png",
+        "files": {
+          "original": "genshin-impact/original/Valeriy.png",
+          "hd": "genshin-impact/hd/Valeriy.png",
+          "smooth": "genshin-impact/smooth/Valeriy.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "沃雅妮莎",
+        "en": "Vodyanitsa",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 636,
+        "nativeWidth": 186,
+        "file": "genshin-impact/hd/Vodyanitsa.png",
+        "files": {
+          "original": "genshin-impact/original/Vodyanitsa.png",
+          "hd": "genshin-impact/hd/Vodyanitsa.png",
+          "smooth": "genshin-impact/smooth/Vodyanitsa.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "薇斯纳",
+        "en": "Vesna",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 739,
+        "nativeWidth": 189,
+        "file": "genshin-impact/hd/Vesna.png",
+        "files": {
+          "original": "genshin-impact/original/Vesna.png",
+          "hd": "genshin-impact/hd/Vesna.png",
+          "smooth": "genshin-impact/smooth/Vesna.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "达妮卡",
+        "en": "Danica",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 701,
+        "nativeWidth": 151,
+        "file": "genshin-impact/hd/Danica.png",
+        "files": {
+          "original": "genshin-impact/original/Danica.png",
+          "hd": "genshin-impact/hd/Danica.png",
+          "smooth": "genshin-impact/smooth/Danica.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "阿罗夏",
+        "en": "Alyosha",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 728,
+        "nativeWidth": 178,
+        "file": "genshin-impact/hd/Alyosha.png",
+        "files": {
+          "original": "genshin-impact/original/Alyosha.png",
+          "hd": "genshin-impact/hd/Alyosha.png",
+          "smooth": "genshin-impact/smooth/Alyosha.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "安娜丝塔夏",
+        "en": "Anastasya",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 953,
+        "nativeWidth": 403,
+        "file": "genshin-impact/hd/Anastasya.png",
+        "files": {
+          "original": "genshin-impact/original/Anastasya.png",
+          "hd": "genshin-impact/hd/Anastasya.png",
+          "smooth": "genshin-impact/smooth/Anastasya.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "奥黛塔",
+        "en": "Odette",
+        "aliases": [],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 731,
+        "nativeWidth": 181,
+        "file": "genshin-impact/hd/Odette.png",
+        "files": {
+          "original": "genshin-impact/original/Odette.png",
+          "hd": "genshin-impact/hd/Odette.png",
+          "smooth": "genshin-impact/smooth/Odette.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "空",
+        "en": "Aether",
+        "aliases": [
+          "kong",
+          "男主",
+          "男旅行者",
+          "男旅",
+          "旅行者",
+          "TravelerMale",
+          "Traveler",
+          "PlayerBoy"
+        ],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 796,
+        "nativeWidth": 246,
+        "file": "genshin-impact/hd/Aether.png",
+        "files": {
+          "original": "genshin-impact/original/Aether.png",
+          "hd": "genshin-impact/hd/Aether.png",
+          "smooth": "genshin-impact/smooth/Aether.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "荧",
+        "en": "Lumine",
+        "aliases": [
+          "ying",
+          "女主",
+          "女旅行者",
+          "女旅",
+          "旅行者",
+          "TravelerFemale",
+          "Traveler",
+          "PlayerGirl"
+        ],
+        "kind": "character",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 798,
+        "nativeWidth": 248,
+        "file": "genshin-impact/hd/Lumine.png",
+        "files": {
+          "original": "genshin-impact/original/Lumine.png",
+          "hd": "genshin-impact/hd/Lumine.png",
+          "smooth": "genshin-impact/smooth/Lumine.webp"
+        },
+        "source": "gi.yatta.moe (gacha-splash)",
+        "outputWidth": 1024,
+        "upscaled": true,
+        "upscaleModel": "ultrasharp-v2"
+      },
+      {
+        "zh": "武器",
+        "en": "Weapon",
+        "aliases": [
+          "wuqi",
+          "weapons"
+        ],
+        "kind": "utility",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 1500,
+        "nativeWidth": 1024,
+        "file": "genshin-impact/hd/Weapon.png",
+        "files": {
+          "original": "genshin-impact/original/Weapon.png",
+          "hd": "genshin-impact/hd/Weapon.png",
+          "smooth": "genshin-impact/smooth/Weapon.webp"
+        },
+        "source": "original-vector-svg",
+        "outputWidth": 1024,
+        "upscaled": false,
+        "upscaleModel": null
+      },
+      {
+        "zh": "UI",
+        "en": "UI",
+        "aliases": [
+          "ui",
+          "hud",
+          "interface"
+        ],
+        "kind": "utility",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 1500,
+        "nativeWidth": 1024,
+        "file": "genshin-impact/hd/UI.png",
+        "files": {
+          "original": "genshin-impact/original/UI.png",
+          "hd": "genshin-impact/hd/UI.png",
+          "smooth": "genshin-impact/smooth/UI.webp"
+        },
+        "source": "original-vector-svg",
+        "outputWidth": 1024,
+        "upscaled": false,
+        "upscaleModel": null
+      },
+      {
+        "zh": "功能",
+        "en": "Utility",
+        "aliases": [
+          "gongneng",
+          "util",
+          "tools"
+        ],
+        "kind": "utility",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 1500,
+        "nativeWidth": 1024,
+        "file": "genshin-impact/hd/Utility.png",
+        "files": {
+          "original": "genshin-impact/original/Utility.png",
+          "hd": "genshin-impact/hd/Utility.png",
+          "smooth": "genshin-impact/smooth/Utility.webp"
+        },
+        "source": "original-vector-svg",
+        "outputWidth": 1024,
+        "upscaled": false,
+        "upscaleModel": null
+      },
+      {
+        "zh": "大世界",
+        "en": "OpenWorld",
+        "aliases": [
+          "dashijie",
+          "world",
+          "environment"
+        ],
+        "kind": "utility",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 1500,
+        "nativeWidth": 1024,
+        "file": "genshin-impact/hd/OpenWorld.png",
+        "files": {
+          "original": "genshin-impact/original/OpenWorld.png",
+          "hd": "genshin-impact/hd/OpenWorld.png",
+          "smooth": "genshin-impact/smooth/OpenWorld.webp"
+        },
+        "source": "original-vector-svg",
+        "outputWidth": 1024,
+        "upscaled": false,
+        "upscaleModel": null
+      },
+      {
+        "zh": "NPC",
+        "en": "NPC",
+        "aliases": [
+          "npc"
+        ],
+        "kind": "utility",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 1500,
+        "nativeWidth": 1024,
+        "file": "genshin-impact/hd/NPC.png",
+        "files": {
+          "original": "genshin-impact/original/NPC.png",
+          "hd": "genshin-impact/hd/NPC.png",
+          "smooth": "genshin-impact/smooth/NPC.webp"
+        },
+        "source": "original-vector-svg",
+        "outputWidth": 1024,
+        "upscaled": false,
+        "upscaleModel": null
+      },
+      {
+        "zh": "其他",
+        "en": "Misc",
+        "aliases": [
+          "qita",
+          "other",
+          "others"
+        ],
+        "kind": "utility",
+        "skin": "default",
+        "isDefaultSkin": true,
+        "qualityScore": 1500,
+        "nativeWidth": 1024,
+        "file": "genshin-impact/hd/Misc.png",
+        "files": {
+          "original": "genshin-impact/original/Misc.png",
+          "hd": "genshin-impact/hd/Misc.png",
+          "smooth": "genshin-impact/smooth/Misc.webp"
+        },
+        "source": "original-vector-svg",
+        "outputWidth": 1024,
+        "upscaled": false,
+        "upscaleModel": null
+      }
+    ]
+  },
+  "curatedDate": "20261229"
+}

@@ -15,7 +15,7 @@ A feature-rich, GUI-based mod manager for Genshin Impact using 3DMigoto. Simplif
 - Smart INI merging with priority management
 
 ### 📁 Visual Folder Browser
-- Grid-based card layout; cards without a picture show an element emblem
+- Grid-based card layout with character portraits; characters without one show an element emblem
 - Depth-based navigation (Parent → Character → Mod)
 - Search functionality for quick filtering
 - Real-time folder updates
@@ -99,7 +99,7 @@ pip install -r requirements.txt
    - Example: `D:\Games\3dmigoto - Genshin Impact\Mods\skin mods`
 
 ### Changing a Card Image
-Character cards without a picture show an emblem in the character's element colour. To use a picture:
+Character cards show a bundled portrait, or an emblem in the character's element colour for characters without one. To use your own picture:
 - Right-click any character or mod card and choose **Change card image…**, then pick a PNG, JPG or WEBP.
 - Or put a picture named `preview.png` (or `.jpg`) in that folder yourself.
 - To go back, right-click the card and choose **Remove custom card image**.
@@ -166,8 +166,9 @@ genshin-mod-manager/
 ├── themes/                     # Theme management
 │   └── shared_theme_manager.py
 │
-├── Thumbnails/                 # Card image helper (no images are shipped)
-│   └── img.py                  # Copies your own portraits from Thumbnails/genshin_characters into the character folders
+├── Thumbnails/
+│   ├── img.py                  # Copies your own portraits from Thumbnails/genshin_characters into the character folders
+│   └── portraits/              # Character portraits (ModDeck Avatar Pack, see NOTICE.txt)
 │
 ├── backups/                    # Mod backups (created on first use)
 └── mods/                       # Temporary mod storage
@@ -227,6 +228,8 @@ All contributions are subject to review and approval by the project maintainer. 
 
 This project is licensed under the ORL-1.0 License - see the [LICENSE](LICENSE) file for details.
 
+The character portraits in `Thumbnails/portraits` are not covered by this license: they come from the ModDeck Avatar Pack, a free non-commercial community resource, and the artwork is © miHoYo / HoYoverse. See `Thumbnails/portraits/NOTICE.txt`.
+
 One exception: `scripts/All_Orfix_nodress.py` is licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html), because its built-in part list comes from [GI-Model-Importer-Assets](https://github.com/SilentNightSound/GI-Model-Importer-Assets) (GPL-3.0).
 
 ## ⚠️ Disclaimer
@@ -237,6 +240,7 @@ This tool is for educational purposes and personal use only. Modding games may v
 
 - **3DMigoto**: The foundation for Genshin Impact modding
 - **PyQt6**: GUI framework
+- **ModDeck Avatar Pack**: character portraits (free non-commercial community resource; artwork © miHoYo / HoYoverse)
 - **Community**: Character hash mappings and mod structure standards
 
 ## 📧 Support

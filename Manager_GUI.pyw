@@ -1466,12 +1466,51 @@ def _first_image(folder):
     return images
 
 
-def _card_thumbnail(folder, w, h, cover):
+_PORTRAITS = None
+
+
+def _bundled_portrait(folder_name):
+    """Portrait from Thumbnails/portraits (the ModDeck avatar pack) for a character folder, or None."""
+    global _PORTRAITS
+    if _PORTRAITS is None:
+        _PORTRAITS = {}
+        folder = BASE_DIR / "Thumbnails" / "portraits"
+        try:
+            manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+            for item in manifest["games"]["genshin-impact"]:
+                if item.get("kind") != "character":
+                    continue
+                path = folder / Path(item["files"]["smooth"]).name
+                if path.is_file():
+                    for name in (item["en"], *item.get("aliases", []), path.stem):
+                        _PORTRAITS.setdefault(character_info.canonical(name), path)
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    key = character_info.canonical(folder_name)
+    if key in _PORTRAITS:
+        return _PORTRAITS[key]
+    if len(key) >= 4:
+        hits = {p for k, p in _PORTRAITS.items() if k.endswith(key) or k.startswith(key)}
+        if len(hits) == 1:
+            return hits.pop()
+    return None
+
+
+def _character_portrait(folder, w, h):
+    pm = _card_thumbnail(folder, w, h, cover=False)
+    if pm is None:
+        path = _bundled_portrait(Path(folder).name)
+        if path is not None:
+            pm = _card_thumbnail(folder, w, h, cover=False, paths=[path])
+    return pm
+
+
+def _card_thumbnail(folder, w, h, cover, paths=None):
     """Scaled picture for a card. cover=True: exactly w x h, cropped to fill (mod screenshots);
     cover=False: fits inside w x h (character portraits). Decoded at the small size by Qt, cached."""
     from PyQt6.QtGui import QImageReader, QPixmap
     from PyQt6.QtCore import QSize
-    for path in _first_image(folder):
+    for path in (paths if paths is not None else _first_image(folder)):
         try:
             key = (str(path), path.stat().st_mtime_ns, w, h, cover)
         except OSError:
@@ -1787,10 +1826,10 @@ class FolderCard(QFrame):
         if self.is_mod:
             pm = _card_thumbnail(self.folder_path, self.CARD_W, self.CARD_H, cover=True)
             if pm is None:          # no preview: use the character's portrait, drawn faded
-                self._fallback = _card_thumbnail(str(Path(self.folder_path).parent),
-                                                 self.CARD_W - 14, self.CARD_H - 52, cover=False)
+                self._fallback = _character_portrait(str(Path(self.folder_path).parent),
+                                                     self.CARD_W - 14, self.CARD_H - 52)
             return pm
-        return _card_thumbnail(self.folder_path, self.CARD_W - 14, self.CARD_H - 52, cover=False)
+        return _character_portrait(self.folder_path, self.CARD_W - 14, self.CARD_H - 52)
 
     def cleanup(self):
         self.thumbnail_pixmap = None

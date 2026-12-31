@@ -24,3 +24,4 @@ mods/*
 # --- game art: downloaded on the user's PC, never shipped ---
 Thumbnails/*
 !Thumbnails/*.py
+!Thumbnails/portraits/

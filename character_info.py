@@ -164,6 +164,13 @@ def _key(name):
     return "".join(ch for ch in str(name).lower() if ch.isalnum())
 
 
+def canonical(name):
+    """Folder-style key for a character name: 'Raiden Shogun' -> 'raiden', 'DISABLED_Hu Tao' -> 'hutao'."""
+    name = re.sub(r"^disabled[_\- ]?", "", str(name), flags=re.I)
+    target = {_key(a): t for a, t in _ALIASES.items()}.get(_key(name))
+    return _key(target or name)
+
+
 _LOOKUP = {_key(k): v for k, v in _TABLE.items()}
 _LOOKUP.update({_key(a): _TABLE[t] for a, t in _ALIASES.items()})
 
