@@ -3473,14 +3473,14 @@ class ModManagerWindow(QMainWindow):
         title = QLabel("GAMER MOD MANAGER")
         title.setObjectName("appTitle")
         layout.addWidget(title)
-        version = QLabel("v2.0")
+        version = QLabel("v3.0")
         version.setObjectName("version")
         layout.addWidget(version, 0, Qt.AlignmentFlag.AlignBottom)
         layout.addSpacing(6)
 
         self.game_dir_label = QLabel((self.game_dir.name if self.game_dir else "No skin mods folder yet").upper())
         self.game_dir_label.setObjectName("muted")
-        self.game_dir_label.setToolTip(str(self.game_dir) if self.game_dir else "Click 'Skin Mods Folder' to choose it")
+        self.game_dir_label.setToolTip(str(self.game_dir) if self.game_dir else "Open Scripts › Tools › Set up folders to choose it")
         layout.addWidget(self.game_dir_label)
 
         layout.addStretch()

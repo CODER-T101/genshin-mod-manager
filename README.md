@@ -74,7 +74,7 @@ psutil>=5.9.0
 ## 🚀 Installation
 
 ### Easiest: the exe (no Python needed)
-1. Download `GamerModManager-exe.zip` and extract it to a normal folder (e.g. `D:\GamerModManager`, not `Program Files`, so it can save its settings).
+1. Download `GamerModManager-exe.zip` from the [latest release](https://github.com/CODER-T101/genshin-mod-manager/releases/latest) and extract it to a normal folder (e.g. `D:\GamerModManager`, not `Program Files`, so it can save its settings).
 2. Run `GamerModManager.exe` inside the extracted `GamerModManager` folder. Keep the files next to it (`scripts`, `themes`, `_internal` …); the exe needs them.
 3. Windows may show "Windows protected your PC" because the exe isn't code-signed: click **More info → Run anyway**.
 
@@ -87,18 +87,18 @@ cd genshin-mod-manager
 pip install -r requirements.txt
 ```
 
-### Method 2: Download Release
-1. Download the latest release from [Releases](https://github.com/CODER-T101/genshin-mod-manager/releases)
-2. Extract to your desired location
+### Method 2: Download Release (source)
+1. Download `GamerModManager-source.zip` from the [latest release](https://github.com/CODER-T101/genshin-mod-manager/releases/latest)
+2. Extract it, open the `GamerModManager` folder and run `pip install -r requirements.txt`
 3. Run `Manager.bat` or `python Manager_GUI.pyw`
 
 ## 📖 Usage
 
 ### First Time Setup
-1. Launch `Manager_GUI.pyw` or use `Manager.bat`
-2. Click **Skin Mods Folder** (top-right) to choose your skin mods folder (your 3DMigoto folder, its `Mods` folder or `Mods\skin mods`; the character folders go in `Mods\skin mods`)
+1. Start `GamerModManager.exe` (or `Manager.bat` / `Manager_GUI.pyw` from source)
+2. On the first run, click **OK** to open **Set up folders**. Later you can open it from **Scripts › Tools › Set up folders**
+3. Select your 3DMigoto `Mods` folder (or `Mods\skin mods`) and click **Create Folders & Set Skin Mods Folder**. The character folders go in `Mods\skin mods`
    - Example: `D:\Games\3dmigoto - Genshin Impact\Mods\skin mods`
-3. Run **Setup Folders** to create character folders if needed
    - Tick **Download character portraits** if you want card pictures. They are fan-shared game art and are downloaded to your PC; the manager doesn't include them. Without them, cards show the character's initial.
 
 ### Changing a Card Image

@@ -25,7 +25,7 @@ OUT_DIR = ROOT.parent / f"{NAME}-exe"
 ZIP_PATH = ROOT.parent / f"{NAME}-exe.zip"
 
 # same rules as make_release.py, plus files that only matter when running from source
-SKIP_DIRS = {"backups", "__pycache__", ".git", ".github", "mods", "Standalone Scripts"}
+SKIP_DIRS = {"backups", "__pycache__", ".git", ".github", "mods", "Standalone Scripts", "weapons_feature_backup"}
 SKIP_NAMES = {"config.json", "backup_config.json", "theme_config.json", "auto_installer_config.json",
               "backup manager.txt", "Manager_GUI_no_comments.py", "Leak_Check_no_comments.py",
               "auto_mod_installerOG.py", "randomizer_debug.log", "CODER-T101.txt", "install_history.json",
@@ -46,6 +46,8 @@ def app_files():
         if p.name in SKIP_NAMES or p.suffix.lower() in SKIP_SUFFIX:
             continue
         if p.suffix.lower() == ".png" and p.parent == ROOT:
+            continue
+        if rel.parts[0] == "Thumbnails" and (len(rel.parts) > 2 or p.suffix.lower() != ".py"):
             continue
         yield p, rel
 
