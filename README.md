@@ -21,18 +21,19 @@ A feature-rich, GUI-based mod manager for Genshin Impact using 3DMigoto. Simplif
 - Real-time folder updates
 
 ### 🎨 Customizable Themes
-- 9 built-in themes (Dark Elegance, Forest Night, Ocean Mist, etc.)
-- Animated accent colors for supported themes
+- 12 built-in themes, Celestial · gold by default
 - Live theme switching without restart
 - Synchronized across multiple instances
 
 ### 🔧 Integrated Script Tools
-- **Enable/Disable All**: Bulk INI management
+- **Enable/Disable Specific Mods, Enable All**: Turn characters on or off in bulk
+- **Randomizer**: One random mod per character, and back with one click
 - **Change Priority**: Adjust mod loading order
 - **Delete Mod**: Safe removal with confirmation
 - **Find Priority**: Quick priority lookup
 - **Leak Check**: Verify mod integrity
-- **ORFIX**: Apply fixes for specific issues
+- **ORFIX / NNFIX** and **Texture Fixer**: Repair common mod issues
+- **Check for updates**: Compare your loader DLL and GIMI core with the official releases
 - **Key Editor**: Launch KEY.PY for swapvar management
 
 ### 💾 Backup & Restore
@@ -40,11 +41,6 @@ A feature-rich, GUI-based mod manager for Genshin Impact using 3DMigoto. Simplif
 - Timestamped backup naming
 - Metadata tracking for easy restoration
 - Restore with automatic path resolution
-
-### 👤 Profile Management
-- Save and load mod configurations
-- Quick profile switching
-- Profile-specific mod lists
 
 ### 📊 Task Monitor
 - Live script execution logs
@@ -54,7 +50,9 @@ A feature-rich, GUI-based mod manager for Genshin Impact using 3DMigoto. Simplif
 
 ## 🖼️ Screenshots
 
-*Add your screenshots here showing the main interface, theme options, and drag-drop functionality*
+| Script Guide | Manage tab |
+|---|---|
+| ![Script Guide](docs/screenshots/script-guide-mix.png) | ![Manage tab](docs/screenshots/script-guide-manage.png) |
 
 ## 📋 Requirements
 

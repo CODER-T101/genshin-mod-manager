@@ -3057,7 +3057,7 @@ class ModManagerWindow(QMainWindow):
     def show_script_guide(self):
         dialog = QDialog(self)
         dialog.setWindowTitle("Script Guide")
-        dialog.resize(640, 520)
+        dialog.resize(720, 600)
 
         layout = QVBoxLayout(dialog)
         layout.setSpacing(12)
@@ -3075,6 +3075,7 @@ class ModManagerWindow(QMainWindow):
                 ("⏪", "Randomizer off", "Restores your original INI files and turns all mods back on.", ""),
                 ("✅", "Enable Specific Mods", "Keeps only the characters you type, like <b>mavuika, hu tao</b>.",
                  "Typing <b>All</b> disables everything."),
+                ("⛔", "Disable Specific Mods", "Turns off only the characters you type. Everything else stays as it is.", ""),
                 ("🔓", "Enable All", "Turns every disabled mod back on.", ""),
             ], "Separate names with spaces or commas. Use commas if a name has two words."),
             ("🔧 Tune a mod", [
@@ -3091,13 +3092,15 @@ class ModManagerWindow(QMainWindow):
                 ("🔧", "ORFIX / NNFIX", "Applies the fix to the selected mod.", ""),
             ], "Not sure what's wrong? Start with Leak Check. Both fixers back up automatically."),
             ("💾 Manage", [
+                ("📁", "Set up folders", "Choose your skin mods folder and create the character folders.", ""),
+                ("⬆️", "Check for updates", "Compares your loader DLL and GIMI core with the latest official releases.", ""),
                 ("➕", "Add Character", "Sets up a new character.", ""),
-                ("➖", "Delete Character", "Removes a character from the mod system.",
+                ("➖", "Remove Character", "Removes a character from the mod system.",
                  "Deletes all their mods. Can't be undone."),
                 ("📦", "Create Backup", "Saves a mod or character folder to <b>/backups</b>.", ""),
                 ("♻️", "Restore Backup", "Brings back an earlier copy.", "Overwrites current files."),
-                ("🖼️", "Card image", "Right-click any character or mod card and choose <b>Change card image…</b>. "
-                 "Or put a picture named <b>preview.png</b> (or .jpg) in that folder yourself.", ""),
+                ("🖼️", "Card image", "Right-click any character or mod card and choose <b>Change card image</b>, "
+                 "or put a picture named <b>preview.png</b> (or .jpg) in that folder yourself.", ""),
             ], "Drag a ZIP file onto the window to install it."),
         ]
 
