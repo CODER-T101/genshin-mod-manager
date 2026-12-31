@@ -2757,7 +2757,7 @@ class ModManagerWindow(QMainWindow):
     def __init__(self):
         super().__init__()
 
-        icon_path = BASE_DIR / "lol.ico"
+        icon_path = BASE_DIR / "icon.ico"
         if icon_path.exists():
             self.setWindowIcon(QIcon(str(icon_path)))
             

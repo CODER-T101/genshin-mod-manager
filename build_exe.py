@@ -88,7 +88,7 @@ def main():
     print(f"Bundling {len(mods)} modules used by the scripts: {', '.join(mods)}")
 
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed", "--onedir",
-           "--name", NAME, "--icon", str(ROOT / "lol.ico"),
+           "--name", NAME, "--icon", str(ROOT / "icon.ico"),
            "--distpath", str(work / "dist"), "--workpath", str(work / "build"), "--specpath", str(work),
            "--paths", str(work), "--hidden-import", "_gmm_bundle_deps",
            "--collect-submodules", "py7zr", "--collect-submodules", "rarfile",
