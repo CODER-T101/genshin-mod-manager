@@ -19,7 +19,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-_HEADERS = {"User-Agent": "GamerModManager", "Accept": "application/vnd.github+json"}
+_HEADERS = {"User-Agent": "GameModManager", "Accept": "application/vnd.github+json"}
 
 PARTS = (
     {
@@ -216,7 +216,7 @@ def _part(key):
 def _download(url, dest, size, progress):
     if not url.startswith(OFFICIAL_HOSTS[0]):
         raise UpdateError("Refusing to download from outside github.com.")
-    req = urllib.request.Request(url, headers={"User-Agent": "GamerModManager"})
+    req = urllib.request.Request(url, headers={"User-Agent": "GameModManager"})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp, open(dest, "wb") as out:
             if not resp.geturl().startswith(OFFICIAL_HOSTS):

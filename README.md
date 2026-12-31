@@ -1,6 +1,6 @@
 # 🎮 Genshin Impact Mod Manager
 
-A feature-rich, GUI-based mod manager for Genshin Impact using 3DMigoto. Simplify your modding workflow with automated installation, profile management, and powerful utilities.
+A feature-rich, GUI-based mod manager for Genshin Impact using 3DMigoto. Simplify your modding workflow with automated installation, character cards, backups and powerful utilities.
 
 ![Python Version](https://img.shields.io/badge/python-3.10-blue.svg)
 ![License](https://img.shields.io/badge/license-ORL--1.0-blue.svg)
@@ -15,7 +15,7 @@ A feature-rich, GUI-based mod manager for Genshin Impact using 3DMigoto. Simplif
 - Smart INI merging with priority management
 
 ### 📁 Visual Folder Browser
-- Grid-based card layout with character portraits; characters without one show an element emblem
+- Grid-based card layout with character thumbnails
 - Depth-based navigation (Parent → Character → Mod)
 - Search functionality for quick filtering
 - Real-time folder updates
@@ -72,8 +72,8 @@ psutil>=5.9.0
 ## 🚀 Installation
 
 ### Easiest: the exe (no Python needed)
-1. Download `GamerModManager-exe.zip` from the [latest release](https://github.com/CODER-T101/genshin-mod-manager/releases/latest) and extract it to a normal folder (e.g. `D:\GamerModManager`, not `Program Files`, so it can save its settings).
-2. Run `GamerModManager.exe` inside the extracted `GamerModManager` folder. Keep the files next to it (`scripts`, `themes`, `_internal` …); the exe needs them.
+1. Download `GameModManager-exe.zip` from the [latest release](https://github.com/CODER-T101/genshin-mod-manager/releases/latest) and extract it to a normal folder (e.g. `D:\GameModManager`, not `Program Files`, so it can save its settings).
+2. Run `GameModManager.exe` inside the extracted `GameModManager` folder. Keep the files next to it (`scripts`, `themes`, `_internal` …); the exe needs them.
 3. Windows may show "Windows protected your PC" because the exe isn't code-signed: click **More info → Run anyway**.
 
 To build the exe yourself: `pip install pyinstaller PyQt6 psutil rarfile py7zr Pillow`, then `python build_exe.py`.
@@ -86,20 +86,20 @@ pip install -r requirements.txt
 ```
 
 ### Method 2: Download Release (source)
-1. Download `GamerModManager-source.zip` from the [latest release](https://github.com/CODER-T101/genshin-mod-manager/releases/latest)
-2. Extract it, open the `GamerModManager` folder and run `pip install -r requirements.txt`
+1. Download `GameModManager-source.zip` from the [latest release](https://github.com/CODER-T101/genshin-mod-manager/releases/latest)
+2. Extract it, open the `GameModManager` folder and run `pip install -r requirements.txt`
 3. Run `Manager.bat` or `python Manager_GUI.pyw`
 
 ## 📖 Usage
 
 ### First Time Setup
-1. Start `GamerModManager.exe` (or `Manager.bat` / `Manager_GUI.pyw` from source)
+1. Start `GameModManager.exe` (or `Manager.bat` / `Manager_GUI.pyw` from source)
 2. On the first run, click **OK** to open **Set up folders**. Later you can open it from **Scripts › Tools › Set up folders**
 3. Select your 3DMigoto `Mods` folder (or `Mods\skin mods`) and click **Create Folders & Set Skin Mods Folder**. The character folders go in `Mods\skin mods`
    - Example: `D:\Games\3dmigoto - Genshin Impact\Mods\skin mods`
+   - Tick **Download character portraits** if you want card pictures. They are fan-shared game art and are downloaded to your PC; the manager doesn't include them. Without them, cards show the character's initial.
 
 ### Changing a Card Image
-Character cards show a bundled portrait, or an emblem in the character's element colour for characters without one. To use your own picture:
 - Right-click any character or mod card and choose **Change card image…**, then pick a PNG, JPG or WEBP.
 - Or put a picture named `preview.png` (or `.jpg`) in that folder yourself.
 - To go back, right-click the card and choose **Remove custom card image**.
@@ -166,9 +166,9 @@ genshin-mod-manager/
 ├── themes/                     # Theme management
 │   └── shared_theme_manager.py
 │
-├── Thumbnails/
-│   ├── img.py                  # Copies your own portraits from Thumbnails/genshin_characters into the character folders
-│   └── portraits/              # Character portraits (ModDeck Avatar Pack, see NOTICE.txt)
+├── Thumbnails/                 # Card image helpers (no images are shipped)
+│   ├── characters..py          # Optional portrait downloader, used by Set up folders
+│   └── img.py                  # Copies downloaded portraits into the character folders
 │
 ├── backups/                    # Mod backups (created on first use)
 └── mods/                       # Temporary mod storage
@@ -228,8 +228,6 @@ All contributions are subject to review and approval by the project maintainer. 
 
 This project is licensed under the ORL-1.0 License - see the [LICENSE](LICENSE) file for details.
 
-The character portraits in `Thumbnails/portraits` are not covered by this license: they come from the ModDeck Avatar Pack, a free non-commercial community resource, and the artwork is © miHoYo / HoYoverse. See `Thumbnails/portraits/NOTICE.txt`.
-
 One exception: `scripts/All_Orfix_nodress.py` is licensed under the [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html), because its built-in part list comes from [GI-Model-Importer-Assets](https://github.com/SilentNightSound/GI-Model-Importer-Assets) (GPL-3.0).
 
 ## ⚠️ Disclaimer
@@ -240,7 +238,6 @@ This tool is for educational purposes and personal use only. Modding games may v
 
 - **3DMigoto**: The foundation for Genshin Impact modding
 - **PyQt6**: GUI framework
-- **ModDeck Avatar Pack**: character portraits (free non-commercial community resource; artwork © miHoYo / HoYoverse)
 - **Community**: Character hash mappings and mod structure standards
 
 ## 📧 Support

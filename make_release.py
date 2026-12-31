@@ -12,7 +12,7 @@ SKIP_NAMES = {"config.json", "backup_config.json", "theme_config.json", "auto_in
 SKIP_SUFFIX = {".log", ".bak", ".pyc", ".old"}          # .old = rotated crash logs
 DEFAULT_CONFIG = '{\n    "game_dir": "",\n    "show_tutorial": true\n}\n'
 
-out = ROOT.parent / "GamerModManager-release.zip"
+out = ROOT.parent / "GameModManager-release.zip"
 n = 0
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for p in sorted(ROOT.rglob("*")):
@@ -22,7 +22,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         if p.name in SKIP_NAMES or p.suffix.lower() in SKIP_SUFFIX: continue
         if p.suffix.lower() in {".png"} and p.parent == ROOT: continue
         if rel.parts[0] == "Thumbnails" and rel.parts[1] != "portraits" and (len(rel.parts) > 2 or p.suffix.lower() != ".py"): continue      # stray root screenshots
-        z.write(p, Path("GamerModManager") / rel); n += 1
-    z.writestr("GamerModManager/config.json", DEFAULT_CONFIG)               # fresh config: no personal paths
-    z.writestr("GamerModManager/mods/.keep", "")
+        z.write(p, Path("GameModManager") / rel); n += 1
+    z.writestr("GameModManager/config.json", DEFAULT_CONFIG)               # fresh config: no personal paths
+    z.writestr("GameModManager/mods/.keep", "")
 print(f"{n} files -> {out}  ({out.stat().st_size / 1e6:.1f} MB)")

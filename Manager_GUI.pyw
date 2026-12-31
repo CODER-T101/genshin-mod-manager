@@ -2,12 +2,12 @@ import sys
 if sys.version_info < (3, 10):
     raise RuntimeError("Python 3.10 or newer is required.")
 
-FROZEN = bool(getattr(sys, "frozen", False))      # True inside the packaged GamerModManager.exe
+FROZEN = bool(getattr(sys, "frozen", False))      # True inside the packaged GameModManager.exe
 
 
 def _run_helper_script_mode():
     """Packaged exe only: the exe doubles as the Python that runs the helper scripts.
-    `GamerModManager.exe [-u] some_script.py args...` runs that script and exits (no window of its own),
+    `GameModManager.exe [-u] some_script.py args...` runs that script and exits (no window of its own),
     so the existing [python, script, ...] calls work unchanged and users don't need Python installed."""
     args = sys.argv[1:]
     while args and args[0] in ("-u", "-B", "-X"):
@@ -2281,14 +2281,14 @@ class CustomSplashScreen(QSplashScreen):
 
         for offset in [5, 4, 3, 2]:
             painter.setPen(QColor(233, 69, 96, 40))
-            painter.drawText(QRect(0 + offset, 80 + offset, 800, 80), Qt.AlignmentFlag.AlignCenter, "🎮 GAMER MOD")
+            painter.drawText(QRect(0 + offset, 80 + offset, 800, 80), Qt.AlignmentFlag.AlignCenter, "🎮 GAME MOD")
 
         title_gradient = QLinearGradient(0, 100, 800, 100)
         title_gradient.setColorAt(0, QColor("#ff0066"))
         title_gradient.setColorAt(0.5, QColor("#ffffff"))
         title_gradient.setColorAt(1, QColor("#00d9ff"))
         painter.setPen(QPen(QBrush(title_gradient), 2))
-        painter.drawText(QRect(0, 80, 800, 80), Qt.AlignmentFlag.AlignCenter, "🎮 GAMER MOD")
+        painter.drawText(QRect(0, 80, 800, 80), Qt.AlignmentFlag.AlignCenter, "🎮 GAME MOD")
 
         subtitle_font = QFont("Impact", 48, QFont.Weight.Black)
         painter.setFont(subtitle_font)
@@ -2451,7 +2451,7 @@ class TutorialDialog(QDialog):
         self.theme = theme or {}
         self.current_page = 0
         self.total_pages = 4
-        self.setWindowTitle("Welcome to Gamer Mod Manager!")
+        self.setWindowTitle("Welcome to Game Mod Manager!")
         self.setMinimumSize(700, 620)
         self.setModal(True)
         
@@ -2537,7 +2537,7 @@ class TutorialDialog(QDialog):
         
         pages = [
             {
-                "title": "🎮 Welcome to Gamer Mod Manager!",
+                "title": "🎮 Welcome to Game Mod Manager!",
                 "icon": "🎮",
                 "content": (
                     "<center>"
@@ -2770,7 +2770,7 @@ class ModManagerWindow(QMainWindow):
                 except:
                     pass
 
-        self.setWindowTitle("🎮 Gamer Mod Manager")
+        self.setWindowTitle("🎮 Game Mod Manager")
         self._fit_to_screen(1400, 800)
         self.setAcceptDrops(True)
         QApplication.instance().installEventFilter(self)
@@ -3579,7 +3579,7 @@ class ModManagerWindow(QMainWindow):
         self._restore_layout()
 
         
-        self.log_terminal("Gamer Mod Manager initialized")
+        self.log_terminal("Game Mod Manager initialized")
         self.log_terminal(f"Base Directory: {BASE_DIR}")
         if self.game_dir:
             self.log_terminal(f"Skin mods folder: {self.game_dir}")
@@ -3603,7 +3603,7 @@ class ModManagerWindow(QMainWindow):
         self.logo_mark = LogoMark("GM")
         layout.addWidget(self.logo_mark)
 
-        title = QLabel("GAMER MOD MANAGER")
+        title = QLabel("GAME MOD MANAGER")
         title.setObjectName("appTitle")
         layout.addWidget(title)
         version = QLabel("v3.0")
@@ -7695,7 +7695,7 @@ class ModManagerWindow(QMainWindow):
         reply = QMessageBox.information(
             self,
             "Setup Required - Skin Mods Folder",
-            "Welcome to Gamer Mod Manager!\n\n"
+            "Welcome to Game Mod Manager!\n\n"
             "You haven't chosen your skin mods folder yet.\n\n"
             "Click OK to open Set up folders. There, choose where your mods live\n"
             "and create your character folders.",

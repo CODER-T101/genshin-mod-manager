@@ -1,5 +1,5 @@
 """
-Add New Character Dialog for Gamer Mod Manager
+Add New Character Dialog for Game Mod Manager
 ==============================================
 Integrated dialog window for adding new characters to auto_mod_installer.py
 """

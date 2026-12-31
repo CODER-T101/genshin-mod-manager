@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Windows exe** (`python build_exe.py` → `GamerModManager-exe.zip`): runs without Python installed. Python, PyQt6 and every library the scripts use are built in; the helper scripts, themes and character list stay as normal editable files next to the exe, which runs them itself (`GamerModManager.exe script.py …`). The exe never runs pip.
+- **Windows exe** (`python build_exe.py` → `GameModManager-exe.zip`): runs without Python installed. Python, PyQt6 and every library the scripts use are built in; the helper scripts, themes and character list stay as normal editable files next to the exe, which runs them itself (`GameModManager.exe script.py …`). The exe never runs pip.
 - **Character categories**: filter chips above the character grid for each element (Pyro, Hydro, Anemo, Electro, Dendro, Cryo, Geo) and rarity (5★ / 4★), with counts. Element and rarity combine (e.g. Pyro + 5★), and also work together with search. The filter is kept when you go back from a character's mods.
 - Each character card shows an element dot and its star rarity, and has a gold (5★) or purple (4★) glow at the bottom, like the in-game cards.
 - Built-in element/rarity list for all current characters (`character_info.py`, with common alternate folder names such as "hu tao" or "raiden shogun"). Right-click a character card to set or correct its element/rarity; that choice is saved in config.json. Characters the app doesn't know show up under an "Unsorted" chip.

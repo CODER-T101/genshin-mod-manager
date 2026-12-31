@@ -19,7 +19,7 @@ from pathlib import Path
 REPO = "SilentNightSound/GI-Model-Importer-Assets"
 LIST_URL = f"https://api.github.com/repos/{REPO}/contents/PlayerCharacterData"
 HASH_URL = f"https://raw.githubusercontent.com/{REPO}/main/PlayerCharacterData/{{name}}/hash.json"
-_HEADERS = {"User-Agent": "GamerModManager", "Accept": "application/json"}
+_HEADERS = {"User-Agent": "GameModManager", "Accept": "application/json"}
 
 # folder-style names -> GIMI base names (all compared without case, spaces or punctuation)
 _ALIASES = {

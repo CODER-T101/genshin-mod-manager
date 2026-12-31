@@ -6,5 +6,5 @@ characters is included here. README_UPSCALE.txt and manifest.json are the pack's
 files, included unchanged as its terms require.
 
 All character artwork is (c) miHoYo / HoYoverse (Cognosphere), who keep all rights.
-These images are not covered by Gamer Mod Manager's license. They are included for
+These images are not covered by Game Mod Manager's license. They are included for
 free, non-commercial use only, and will be removed if the rights holder asks.

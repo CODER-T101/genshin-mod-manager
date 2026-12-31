@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Gamer Mod Manager launcher - works from any folder, no paths to edit.
+rem Game Mod Manager launcher - works from any folder, no paths to edit.
 cd /d "%~dp0"
 
 set "PYW="

@@ -1,5 +1,5 @@
 """
-Remove Character Dialog for Gamer Mod Manager
+Remove Character Dialog for Game Mod Manager
 ==============================================
 Integrated dialog window for removing characters from auto_mod_installer.py
 """

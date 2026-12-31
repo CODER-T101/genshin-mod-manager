@@ -1,15 +1,15 @@
-"""Build GamerModManager.exe (no Python needed on the user's PC).
+"""Build GameModManager.exe (no Python needed on the user's PC).
 
     pip install pyinstaller PyQt6 psutil rarfile py7zr Pillow
     python build_exe.py
 
 Result:
-    ..\\GamerModManager-exe\\GamerModManager\\GamerModManager.exe   (run it from that folder)
-    ..\\GamerModManager-exe.zip                                      (hand this to people)
+    ..\\GameModManager-exe\\GameModManager\\GameModManager.exe   (run it from that folder)
+    ..\\GameModManager-exe.zip                                      (hand this to people)
 
 How it works: the exe contains Python, PyQt6 and every library the helper scripts use. The helper scripts,
 themes and character list stay as normal files next to the exe (Add Character edits the installer script),
-and the exe runs them itself: `GamerModManager.exe some_script.py args` (see _run_helper_script_mode).
+and the exe runs them itself: `GameModManager.exe some_script.py args` (see _run_helper_script_mode).
 """
 import ast
 import shutil
@@ -20,7 +20,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-NAME = "GamerModManager"
+NAME = "GameModManager"
 OUT_DIR = ROOT.parent / f"{NAME}-exe"
 ZIP_PATH = ROOT.parent / f"{NAME}-exe.zip"
 
