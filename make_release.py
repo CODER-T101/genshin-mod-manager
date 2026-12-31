@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SKIP_DIRS = {"genshin_characters", "backups", "__pycache__", ".git", ".github", "mods", "Standalone Scripts", "weapons_feature_backup"}
-SKIP_NAMES = {"config.json", "ggconfig.json", "backup_config.json", "theme_config.json", "auto_installer_config.json",
+SKIP_NAMES = {"config.json", "backup_config.json", "theme_config.json", "auto_installer_config.json",
               "backup manager.txt", "Manager_GUI_no_comments.py", "Leak_Check_no_comments.py",
               "auto_mod_installerOG.py", "randomizer_debug.log", "CODER-T101.txt",
               "install_history.json"}
